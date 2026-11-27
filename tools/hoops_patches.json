@@ -279,7 +279,7 @@
   },
   {
    "tag": "PAUL-j",
-   "why": "Bets page: Hoops keeps Paul's title 'Ready For Me to Settle' for the first section. (sh45: [REDACTED] 3640a5c now limits 'Ready For Someone Else to Settle' to bets the viewer is in, so the old PAUL-j s24InBet filter is dropped.)",
+   "why": "Bets page: Hoops keeps Paul's title 'Ready For Me to Settle' for the first section. (sh45: STOOPIDS 3640a5c now limits 'Ready For Someone Else to Settle' to bets the viewer is in, so the old PAUL-j s24InBet filter is dropped.)",
    "old": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready to settle <span class=\"note\">${mine.length}</span></h2>",
    "new": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready For Me to Settle <span class=\"note\">${mine.length}</span></h2>"
   },
@@ -300,6 +300,66 @@
    "why": "Write It Up: a bet naming a game that already tipped says so (it used to say 'Name the game')",
    "old": "else{if(!U.whenPick||U.wk==='game')return 'Name the game so this settles at the end of the game.';",
    "new": "else{if(!U.whenPick||U.wk==='game'){try{const lg=!U.gid&&SHARED_UI.tipGame({games:D.games||[],text:U.text||'',now:Date.now(),live:true,today:S25.etDay(new Date()),dateFrom:S25.dateFrom,day:S25.etDay});if(lg&&Date.parse(lg.start)<=Date.now())return 'That game has already started.'}catch(e){}   /* BUG-7 */\n    return 'Name the game so this settles at the end of the game.'}"
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no NFL parsing when a bet is placed",
+   "old": "}catch(_){}}}else{const n=nflReading(text,r.start||at);if(n){try{rd=s25ValidExtra({rd:n},b27OwnerNames(),'open').rd||n}catch(e){rd=n}}}",
+   "new": "}catch(_){}}}"
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no #nfl view word",
+   "old": "|stoopid|nfl)$/i",
+   "new": "|stoopid)$/i"
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no #nfl view word",
+   "old": "else if(s==='nfl')OB_VIEW='nfl';",
+   "new": ""
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no nfl view slug",
+   "old": "if(OB_VIEW==='nfl')return 'nfl';",
+   "new": ""
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; obView: no nfl",
+   "old": "  else if(v==='nfl')OB_VIEW='nfl';\n",
+   "new": ""
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; desktop Bets row: Stoopid Bet back in NFL's place (sh53 order)",
+   "old": "${sg('nfl',OB_VIEW==='nfl','NFL','b27Ob_nfl')}",
+   "new": "${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet','b27Ob_sb')}"
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; mobile Bets row: Request · Write it Up · All Bets · Stoopid Bet (sh53 order, Tally gone per PR102)",
+   "old": "${sg('nfl',OB_VIEW==='nfl','NFL')}",
+   "new": "${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet')}"
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no NFL view render (vNfl/ESPN NFL fetch unreachable)",
+   "old": "    if(OB_VIEW==='nfl')return obToggle()+vNfl()+b27Fine();\n",
+   "new": ""
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; remove nflReading (f25f12a form)",
+   "old": "function nflReading(text,when){let p=null;try{p=S25.parse(text,when||new Date().toISOString())}catch(e){}\n  if(p&&p.k&&p.k!=='manual'&&p.sp==='nfl')return p;\n  const t=String(text||'').replace(/\\s+/g,' ').trim(),m=/^(.*?)\\s+ML\\s+v\\s+(.*)$/i.exec(t);\n  if(!m||S25.sportOf(t)!=='nfl')return null;\n  let d='';try{const dt=S25.dateFrom(t,S25.etDay(when||new Date()));if(dt)d=dt.d}catch(e){}\n  if(!d){try{d=S25.etDay(when||new Date())}catch(e){}}\n  const a=m[1].trim(),b=m[2].replace(/,.*$/,'').trim();\n  return a&&b&&d?{k:'ml',ml:1,t:a,o:b,l:null,sp:'nfl',d}:null}\n",
+   "new": ""
+  },
+  {
+   "tag": "HOOPS-noNFL",
+   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; s25BetRd: no NFL parsing in bet details (f25f12a form)",
+   "old": "}}\n  if(!out||out.k==='manual'){const n=nflReading((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(n)out=n}if(!out)return",
+   "new": "}}if(!out)return"
   }
  ],
  "ui": [
