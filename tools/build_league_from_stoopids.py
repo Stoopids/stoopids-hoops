@@ -5,7 +5,7 @@ the expected number of times, so a STOOPIDS update that moves code fails loudly 
 Base: STOOPIDS commit BASE (read with git show from the STOOPIDS checkout, so its working tree / later commits never leak in).
 Run: python3 tools/build_league_from_stoopids.py [stoopids_src_dir]"""
 import re, sys, os, json, shutil, subprocess
-BASE = '2a88017'   # sh54 pin: main 2a88017 (PR102 'A v N Stoops' copy, Tally off the Bets sub-tabs; range also brings STOOPIDS' NFL sub-tab 0096e15..7a2f2c9) on top of f25f12a; ui.js 1.86.25 (unchanged).
+BASE = 'eba3806'   # sh55 pin: main eba3806 (PR104 '1 name / 2-6 N Stoops / 7 All Stoops' copy, Request copy folded too) on top of 2a88017; range also has ec3850c PR103 NFL pill padding (STOOPIDS-only, inert on Hoops); ui.js 1.86.25 (unchanged).
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/workspace/stoopids-src'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def src(rel):
