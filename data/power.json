@@ -2,33 +2,33 @@
   "format": 1,
   "source": "ESPN BPI",
   "season": "2026-27",
-  "fetched": "2026-11-28T22:58:03Z",
-  "updated": "2026-11-28T15:34Z",
+  "fetched": "2026-11-29T03:39:44Z",
+  "updated": "2026-11-29T02:58Z",
   "url": "https://site.web.api.espn.com/apis/fitt/v3/sports/basketball/nba/powerindex?region=us&lang=en&contentorigin=espn&limit=30",
   "ranks": {
     "24": 1,
-    "8": 2,
-    "2": 3,
-    "10": 4,
-    "18": 5,
-    "25": 6,
-    "16": 7,
-    "22": 8,
+    "10": 2,
+    "8": 3,
+    "25": 4,
+    "2": 5,
+    "18": 6,
+    "22": 7,
+    "16": 8,
     "13": 9,
-    "5": 10,
-    "7": 11,
-    "20": 12,
+    "20": 10,
+    "5": 11,
+    "7": 12,
     "14": 13,
     "1": 14,
     "29": 15,
     "28": 16,
     "6": 17,
-    "21": 18,
-    "19": 19,
+    "19": 18,
+    "21": 19,
     "4": 20,
-    "9": 21,
-    "27": 22,
-    "11": 23,
+    "11": 21,
+    "9": 22,
+    "27": 23,
     "12": 24,
     "30": 25,
     "26": 26,
@@ -38,36 +38,36 @@
     "23": 30
   },
   "bpi": {
-    "24": 9.353,
-    "8": 6.661,
-    "2": 6.526,
-    "10": 6.359,
-    "18": 5.905,
-    "25": 5.853,
-    "16": 5.643,
-    "22": 5.387,
-    "13": 4.285,
-    "5": 2.612,
-    "7": 2.488,
-    "20": 2.131,
-    "14": 1.944,
-    "1": 1.814,
-    "29": 1.636,
-    "28": 1.254,
-    "6": 0.273,
-    "21": -0.458,
-    "19": -0.755,
-    "4": -4.395,
-    "9": -4.461,
-    "27": -4.476,
-    "11": -4.582,
-    "12": -5.452,
-    "30": -5.541,
-    "26": -6.405,
-    "3": -6.412,
-    "17": -7.485,
-    "15": -9.437,
-    "23": -10.266
+    "24": 9.32,
+    "10": 7.067,
+    "8": 6.608,
+    "25": 6.592,
+    "2": 6.426,
+    "18": 5.892,
+    "22": 5.099,
+    "16": 4.793,
+    "13": 3.992,
+    "20": 2.872,
+    "5": 2.59,
+    "7": 2.277,
+    "14": 1.728,
+    "1": 1.63,
+    "29": 1.387,
+    "28": 1.079,
+    "6": 0.284,
+    "19": -0.214,
+    "21": -0.725,
+    "4": -3.666,
+    "11": -3.719,
+    "9": -4.593,
+    "27": -5.169,
+    "12": -5.619,
+    "30": -5.825,
+    "26": -6.588,
+    "3": -6.613,
+    "17": -7.384,
+    "15": -9.143,
+    "23": -10.378
   },
   "teams": [
     {
@@ -75,270 +75,270 @@
       "abbr": "SA",
       "name": "San Antonio Spurs",
       "rank": 1,
-      "bpi": 9.353,
-      "bpi_off": 3.85,
-      "bpi_def": 5.502
-    },
-    {
-      "id": "8",
-      "abbr": "DET",
-      "name": "Detroit Pistons",
-      "rank": 2,
-      "bpi": 6.661,
-      "bpi_off": 1.513,
-      "bpi_def": 5.149
-    },
-    {
-      "id": "2",
-      "abbr": "BOS",
-      "name": "Boston Celtics",
-      "rank": 3,
-      "bpi": 6.526,
-      "bpi_off": 1.906,
-      "bpi_def": 4.62
+      "bpi": 9.32,
+      "bpi_off": 3.776,
+      "bpi_def": 5.544
     },
     {
       "id": "10",
       "abbr": "HOU",
       "name": "Houston Rockets",
-      "rank": 4,
-      "bpi": 6.359,
-      "bpi_off": 4.984,
-      "bpi_def": 1.375
+      "rank": 2,
+      "bpi": 7.067,
+      "bpi_off": 5.533,
+      "bpi_def": 1.534
     },
     {
-      "id": "18",
-      "abbr": "NY",
-      "name": "New York Knicks",
-      "rank": 5,
-      "bpi": 5.905,
-      "bpi_off": 2.039,
-      "bpi_def": 3.866
+      "id": "8",
+      "abbr": "DET",
+      "name": "Detroit Pistons",
+      "rank": 3,
+      "bpi": 6.608,
+      "bpi_off": 1.403,
+      "bpi_def": 5.205
     },
     {
       "id": "25",
       "abbr": "OKC",
       "name": "Oklahoma City Thunder",
-      "rank": 6,
-      "bpi": 5.853,
-      "bpi_off": 1.436,
-      "bpi_def": 4.418
+      "rank": 4,
+      "bpi": 6.592,
+      "bpi_off": 2.003,
+      "bpi_def": 4.589
     },
     {
-      "id": "16",
-      "abbr": "MIN",
-      "name": "Minnesota Timberwolves",
-      "rank": 7,
-      "bpi": 5.643,
-      "bpi_off": 0.745,
-      "bpi_def": 4.898
+      "id": "2",
+      "abbr": "BOS",
+      "name": "Boston Celtics",
+      "rank": 5,
+      "bpi": 6.426,
+      "bpi_off": 1.784,
+      "bpi_def": 4.642
+    },
+    {
+      "id": "18",
+      "abbr": "NY",
+      "name": "New York Knicks",
+      "rank": 6,
+      "bpi": 5.892,
+      "bpi_off": 1.968,
+      "bpi_def": 3.924
     },
     {
       "id": "22",
       "abbr": "POR",
       "name": "Portland Trail Blazers",
+      "rank": 7,
+      "bpi": 5.099,
+      "bpi_off": 2.051,
+      "bpi_def": 3.048
+    },
+    {
+      "id": "16",
+      "abbr": "MIN",
+      "name": "Minnesota Timberwolves",
       "rank": 8,
-      "bpi": 5.387,
-      "bpi_off": 2.332,
-      "bpi_def": 3.055
+      "bpi": 4.793,
+      "bpi_off": 0.205,
+      "bpi_def": 4.588
     },
     {
       "id": "13",
       "abbr": "LAL",
       "name": "Los Angeles Lakers",
       "rank": 9,
-      "bpi": 4.285,
-      "bpi_off": 3.646,
-      "bpi_def": 0.639
-    },
-    {
-      "id": "5",
-      "abbr": "CLE",
-      "name": "Cleveland Cavaliers",
-      "rank": 10,
-      "bpi": 2.612,
-      "bpi_off": 3.628,
-      "bpi_def": -1.016
-    },
-    {
-      "id": "7",
-      "abbr": "DEN",
-      "name": "Denver Nuggets",
-      "rank": 11,
-      "bpi": 2.488,
-      "bpi_off": 3.625,
-      "bpi_def": -1.137
+      "bpi": 3.992,
+      "bpi_off": 3.369,
+      "bpi_def": 0.623
     },
     {
       "id": "20",
       "abbr": "PHI",
       "name": "Philadelphia 76ers",
+      "rank": 10,
+      "bpi": 2.872,
+      "bpi_off": 1.924,
+      "bpi_def": 0.948
+    },
+    {
+      "id": "5",
+      "abbr": "CLE",
+      "name": "Cleveland Cavaliers",
+      "rank": 11,
+      "bpi": 2.59,
+      "bpi_off": 3.541,
+      "bpi_def": -0.951
+    },
+    {
+      "id": "7",
+      "abbr": "DEN",
+      "name": "Denver Nuggets",
       "rank": 12,
-      "bpi": 2.131,
-      "bpi_off": 1.359,
-      "bpi_def": 0.772
+      "bpi": 2.277,
+      "bpi_off": 3.524,
+      "bpi_def": -1.247
     },
     {
       "id": "14",
       "abbr": "MIA",
       "name": "Miami Heat",
       "rank": 13,
-      "bpi": 1.944,
-      "bpi_off": 2.752,
-      "bpi_def": -0.808
+      "bpi": 1.728,
+      "bpi_off": 2.546,
+      "bpi_def": -0.818
     },
     {
       "id": "1",
       "abbr": "ATL",
       "name": "Atlanta Hawks",
       "rank": 14,
-      "bpi": 1.814,
-      "bpi_off": -1.114,
-      "bpi_def": 2.928
+      "bpi": 1.63,
+      "bpi_off": -1.286,
+      "bpi_def": 2.917
     },
     {
       "id": "29",
       "abbr": "MEM",
       "name": "Memphis Grizzlies",
       "rank": 15,
-      "bpi": 1.636,
-      "bpi_off": 2.284,
-      "bpi_def": -0.647
+      "bpi": 1.387,
+      "bpi_off": 2.067,
+      "bpi_def": -0.68
     },
     {
       "id": "28",
       "abbr": "TOR",
       "name": "Toronto Raptors",
       "rank": 16,
-      "bpi": 1.254,
-      "bpi_off": 0.669,
-      "bpi_def": 0.585
+      "bpi": 1.079,
+      "bpi_off": 0.508,
+      "bpi_def": 0.571
     },
     {
       "id": "6",
       "abbr": "DAL",
       "name": "Dallas Mavericks",
       "rank": 17,
-      "bpi": 0.273,
-      "bpi_off": -0.563,
-      "bpi_def": 0.836
-    },
-    {
-      "id": "21",
-      "abbr": "PHX",
-      "name": "Phoenix Suns",
-      "rank": 18,
-      "bpi": -0.458,
-      "bpi_off": 0.649,
-      "bpi_def": -1.108
+      "bpi": 0.284,
+      "bpi_off": -0.647,
+      "bpi_def": 0.931
     },
     {
       "id": "19",
       "abbr": "ORL",
       "name": "Orlando Magic",
+      "rank": 18,
+      "bpi": -0.214,
+      "bpi_off": -0.993,
+      "bpi_def": 0.779
+    },
+    {
+      "id": "21",
+      "abbr": "PHX",
+      "name": "Phoenix Suns",
       "rank": 19,
-      "bpi": -0.755,
-      "bpi_off": -1.268,
-      "bpi_def": 0.513
+      "bpi": -0.725,
+      "bpi_off": 0.332,
+      "bpi_def": -1.058
     },
     {
       "id": "4",
       "abbr": "CHI",
       "name": "Chicago Bulls",
       "rank": 20,
-      "bpi": -4.395,
-      "bpi_off": -1.024,
-      "bpi_def": -3.37
-    },
-    {
-      "id": "9",
-      "abbr": "GS",
-      "name": "Golden State Warriors",
-      "rank": 21,
-      "bpi": -4.461,
-      "bpi_off": -3.37,
-      "bpi_def": -1.091
-    },
-    {
-      "id": "27",
-      "abbr": "WSH",
-      "name": "Washington Wizards",
-      "rank": 22,
-      "bpi": -4.476,
-      "bpi_off": -1.295,
-      "bpi_def": -3.18
+      "bpi": -3.666,
+      "bpi_off": -0.466,
+      "bpi_def": -3.201
     },
     {
       "id": "11",
       "abbr": "IND",
       "name": "Indiana Pacers",
+      "rank": 21,
+      "bpi": -3.719,
+      "bpi_off": -2.886,
+      "bpi_def": -0.833
+    },
+    {
+      "id": "9",
+      "abbr": "GS",
+      "name": "Golden State Warriors",
+      "rank": 22,
+      "bpi": -4.593,
+      "bpi_off": -3.459,
+      "bpi_def": -1.134
+    },
+    {
+      "id": "27",
+      "abbr": "WSH",
+      "name": "Washington Wizards",
       "rank": 23,
-      "bpi": -4.582,
-      "bpi_off": -3.524,
-      "bpi_def": -1.058
+      "bpi": -5.169,
+      "bpi_off": -1.734,
+      "bpi_def": -3.435
     },
     {
       "id": "12",
       "abbr": "LAC",
       "name": "LA Clippers",
       "rank": 24,
-      "bpi": -5.452,
-      "bpi_off": -2.406,
-      "bpi_def": -3.046
+      "bpi": -5.619,
+      "bpi_off": -2.558,
+      "bpi_def": -3.061
     },
     {
       "id": "30",
       "abbr": "CHA",
       "name": "Charlotte Hornets",
       "rank": 25,
-      "bpi": -5.541,
-      "bpi_off": -4.247,
-      "bpi_def": -1.294
+      "bpi": -5.825,
+      "bpi_off": -4.148,
+      "bpi_def": -1.677
     },
     {
       "id": "26",
       "abbr": "UTAH",
       "name": "Utah Jazz",
       "rank": 26,
-      "bpi": -6.405,
-      "bpi_off": -3.692,
-      "bpi_def": -2.713
+      "bpi": -6.588,
+      "bpi_off": -3.789,
+      "bpi_def": -2.8
     },
     {
       "id": "3",
       "abbr": "NO",
       "name": "New Orleans Pelicans",
       "rank": 27,
-      "bpi": -6.412,
-      "bpi_off": -2.493,
-      "bpi_def": -3.919
+      "bpi": -6.613,
+      "bpi_off": -2.692,
+      "bpi_def": -3.921
     },
     {
       "id": "17",
       "abbr": "BKN",
       "name": "Brooklyn Nets",
       "rank": 28,
-      "bpi": -7.485,
-      "bpi_off": -2.959,
-      "bpi_def": -4.526
+      "bpi": -7.384,
+      "bpi_off": -2.566,
+      "bpi_def": -4.818
     },
     {
       "id": "15",
       "abbr": "MIL",
       "name": "Milwaukee Bucks",
       "rank": 29,
-      "bpi": -9.437,
-      "bpi_off": -4.692,
-      "bpi_def": -4.745
+      "bpi": -9.143,
+      "bpi_off": -4.403,
+      "bpi_def": -4.739
     },
     {
       "id": "23",
       "abbr": "SAC",
       "name": "Sacramento Kings",
       "rank": 30,
-      "bpi": -10.266,
-      "bpi_off": -4.767,
-      "bpi_def": -5.499
+      "bpi": -10.378,
+      "bpi_off": -4.906,
+      "bpi_def": -5.472
     }
   ]
 }

@@ -4,41 +4,41 @@
   "label": "",
   "season": "2026-27",
   "as_of": "2026-11-28",
-  "generated_at_utc": "2026-11-28T22:58:06Z",
+  "generated_at_utc": "2026-11-29T03:39:52Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
     "15": {
-      "w": 2,
+      "w": 3,
       "l": 18,
       "playoffSeed": 15,
       "conference": "East"
     },
-    "17": {
+    "30": {
       "w": 4,
       "l": 14,
       "playoffSeed": 14,
       "conference": "East"
     },
-    "30": {
-      "w": 4,
-      "l": 13,
+    "17": {
+      "w": 5,
+      "l": 14,
       "playoffSeed": 13,
       "conference": "East"
     },
     "11": {
       "w": 6,
-      "l": 13,
+      "l": 14,
       "playoffSeed": 12,
       "conference": "East"
     },
-    "4": {
-      "w": 6,
-      "l": 12,
+    "27": {
+      "w": 7,
+      "l": 13,
       "playoffSeed": 11,
       "conference": "East"
     },
-    "27": {
+    "4": {
       "w": 7,
       "l": 12,
       "playoffSeed": 10,
@@ -51,7 +51,7 @@
       "conference": "East"
     },
     "19": {
-      "w": 7,
+      "w": 8,
       "l": 10,
       "playoffSeed": 8,
       "conference": "East"
@@ -122,22 +122,22 @@
       "playoffSeed": 12,
       "conference": "West"
     },
+    "25": {
+      "w": 10,
+      "l": 10,
+      "playoffSeed": 10,
+      "conference": "West"
+    },
     "21": {
       "w": 9,
       "l": 9,
       "playoffSeed": 11,
       "conference": "West"
     },
-    "25": {
-      "w": 10,
-      "l": 9,
-      "playoffSeed": 9,
-      "conference": "West"
-    },
     "9": {
       "w": 10,
       "l": 9,
-      "playoffSeed": 10,
+      "playoffSeed": 9,
       "conference": "West"
     },
     "7": {
@@ -7492,19 +7492,19 @@
       "id": "401910046",
       "day": "2026-11-28",
       "start": "2026-11-28T22:00Z",
-      "status": "live",
+      "status": "final",
       "kind": "reg",
       "round": "",
       "neutral": false,
       "home": {
         "id": "27",
-        "score": 36,
+        "score": 91,
         "seed": null,
         "short": "WSH"
       },
       "away": {
         "id": "19",
-        "score": 63,
+        "score": 116,
         "seed": null,
         "short": "ORL"
       },
@@ -7516,26 +7516,27 @@
         "fav_name": "ORL",
         "aml": -222,
         "hml": 184,
-        "p": "DraftKings"
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
       "id": "401910047",
       "day": "2026-11-28",
       "start": "2026-11-28T23:00Z",
-      "status": "scheduled",
+      "status": "final",
       "kind": "reg",
       "round": "",
       "neutral": false,
       "home": {
         "id": "30",
-        "score": null,
+        "score": 116,
         "seed": null,
         "short": "CHA"
       },
       "away": {
         "id": "17",
-        "score": null,
+        "score": 118,
         "seed": null,
         "short": "BKN"
       },
@@ -7545,28 +7546,29 @@
         "sp": 6.5,
         "ou": 212.5,
         "fav_name": "CHA",
-        "aml": 221,
-        "hml": -270,
-        "p": "DraftKings"
+        "aml": 211,
+        "hml": -257,
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
       "id": "401910048",
       "day": "2026-11-28",
       "start": "2026-11-29T01:00Z",
-      "status": "scheduled",
+      "status": "final",
       "kind": "reg",
       "round": "",
       "neutral": false,
       "home": {
         "id": "4",
-        "score": null,
+        "score": 108,
         "seed": null,
         "short": "CHI"
       },
       "away": {
         "id": "11",
-        "score": null,
+        "score": 107,
         "seed": null,
         "short": "IND"
       },
@@ -7574,61 +7576,63 @@
         "fav": "11",
         "dog": "4",
         "sp": 1.5,
-        "ou": 231.5,
+        "ou": 230.5,
         "fav_name": "IND",
-        "aml": -120,
-        "hml": 102,
-        "p": "DraftKings"
+        "aml": -141,
+        "hml": 119,
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
       "id": "401910049",
       "day": "2026-11-28",
       "start": "2026-11-29T01:00Z",
-      "status": "scheduled",
+      "status": "final",
       "kind": "reg",
       "round": "",
       "neutral": false,
       "home": {
         "id": "15",
-        "score": null,
+        "score": 119,
         "seed": null,
         "short": "MIL"
       },
       "away": {
         "id": "25",
-        "score": null,
+        "score": 111,
         "seed": null,
         "short": "OKC"
       },
       "line": {
         "fav": "25",
         "dog": "15",
-        "sp": 12.5,
+        "sp": 13.5,
         "ou": 222.5,
         "fav_name": "OKC",
-        "aml": -640,
-        "hml": 467,
-        "p": "DraftKings"
+        "aml": -670,
+        "hml": 483,
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
       "id": "401910050",
       "day": "2026-11-28",
       "start": "2026-11-29T01:30Z",
-      "status": "scheduled",
+      "status": "live",
       "kind": "reg",
       "round": "",
       "neutral": false,
       "home": {
         "id": "10",
-        "score": null,
+        "score": 126,
         "seed": null,
         "short": "HOU"
       },
       "away": {
         "id": "20",
-        "score": null,
+        "score": 89,
         "seed": null,
         "short": "PHI"
       },
@@ -7636,7 +7640,7 @@
         "fav": "10",
         "dog": "20",
         "sp": 13.5,
-        "ou": 220.5,
+        "ou": 222.5,
         "fav_name": "HOU",
         "aml": 453,
         "hml": -620,
@@ -7662,6 +7666,16 @@
         "score": null,
         "seed": null,
         "short": "LAL"
+      },
+      "line": {
+        "fav": "13",
+        "dog": "29",
+        "sp": 3.5,
+        "ou": 230.5,
+        "fav_name": "LAL",
+        "aml": -174,
+        "hml": 146,
+        "p": "DraftKings"
       }
     },
     {
@@ -7687,11 +7701,11 @@
       "line": {
         "fav": "24",
         "dog": "2",
-        "sp": 5.5,
-        "ou": 211.5,
+        "sp": 4.5,
+        "ou": 213.5,
         "fav_name": "SA",
-        "aml": 167,
-        "hml": -200,
+        "aml": 166,
+        "hml": -199,
         "p": "DraftKings"
       }
     },
@@ -7714,6 +7728,16 @@
         "score": null,
         "seed": null,
         "short": "PHX"
+      },
+      "line": {
+        "fav": "21",
+        "dog": "26",
+        "sp": 4.5,
+        "ou": 223.5,
+        "fav_name": "PHX",
+        "aml": -205,
+        "hml": 171,
+        "p": "DraftKings"
       }
     },
     {
@@ -7740,10 +7764,10 @@
         "fav": "5",
         "dog": "14",
         "sp": 1.5,
-        "ou": 239.5,
+        "ou": 238.5,
         "fav_name": "CLE",
-        "aml": 105,
-        "hml": -124,
+        "aml": 101,
+        "hml": -119,
         "p": "DraftKings"
       }
     },
@@ -7766,6 +7790,16 @@
         "score": null,
         "seed": null,
         "short": "ORL"
+      },
+      "line": {
+        "fav": "8",
+        "dog": "19",
+        "sp": 5.5,
+        "ou": 208.5,
+        "fav_name": "DET",
+        "aml": 163,
+        "hml": -195,
+        "p": "DraftKings"
       }
     },
     {
@@ -7787,6 +7821,16 @@
         "score": null,
         "seed": null,
         "short": "ATL"
+      },
+      "line": {
+        "fav": "18",
+        "dog": "1",
+        "sp": 6.5,
+        "ou": 216.5,
+        "fav_name": "NY",
+        "aml": 203,
+        "hml": -246,
+        "p": "DraftKings"
       }
     },
     {
@@ -7808,6 +7852,16 @@
         "score": null,
         "seed": null,
         "short": "DEN"
+      },
+      "line": {
+        "fav": "7",
+        "dog": "28",
+        "sp": 3.5,
+        "ou": 223.5,
+        "fav_name": "DEN",
+        "aml": -169,
+        "hml": 142,
+        "p": "DraftKings"
       }
     },
     {
@@ -7829,6 +7883,16 @@
         "score": null,
         "seed": null,
         "short": "NO"
+      },
+      "line": {
+        "fav": "22",
+        "dog": "3",
+        "sp": 9.5,
+        "ou": 228.5,
+        "fav_name": "POR",
+        "aml": 331,
+        "hml": -423,
+        "p": "DraftKings"
       }
     },
     {
@@ -7850,6 +7914,16 @@
         "score": null,
         "seed": null,
         "short": "LAC"
+      },
+      "line": {
+        "fav": "9",
+        "dog": "12",
+        "sp": 2.5,
+        "ou": 215.5,
+        "fav_name": "GS",
+        "aml": 130,
+        "hml": -155,
+        "p": "DraftKings"
       }
     },
     {
@@ -7871,6 +7945,16 @@
         "score": null,
         "seed": null,
         "short": "MIN"
+      },
+      "line": {
+        "fav": "16",
+        "dog": "23",
+        "sp": 7.5,
+        "ou": 220.5,
+        "fav_name": "MIN",
+        "aml": -356,
+        "hml": 284,
+        "p": "DraftKings"
       }
     },
     {
