@@ -360,6 +360,12 @@
    "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; s25BetRd: no NFL parsing in bet details (f25f12a form)",
    "old": "}}\n  if(!out||out.k==='manual'){const n=nflReading((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(n)out=n}if(!out)return",
    "new": "}}if(!out)return"
+  },
+  {
+   "tag": "HOOPS-allStoops",
+   "why": "copy opponent fold (PR104 stoopOppLabel, used by bet copy, Request copy and the clipboard fold): 'All Stoops' when the opponents are every other manager at any league size (Hoops leagues have 5-6 managers; STOOPIDS hardcodes 7 of 8). 2..managers-2 stay 'N Stoops', 1 stays the name. Paul's intent via NCAA.",
+   "old": "if(list.length===7&&roster.length===8&&have.size===7&&list.every(n=>roster.includes(n)))return 'All Stoops';",
+   "new": "/*<HOOPS-allStoops>*/if(roster.length>=3&&have.size===list.length&&list.length===roster.length-1&&list.every(n=>roster.includes(n)))return 'All Stoops';/*</HOOPS-allStoops>*/"
   }
  ],
  "ui": [
