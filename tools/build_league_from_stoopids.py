@@ -5,7 +5,7 @@ the expected number of times, so a STOOPIDS update that moves code fails loudly 
 Base: STOOPIDS commit BASE (read with git show from the STOOPIDS checkout, so its working tree / later commits never leak in).
 Run: python3 tools/build_league_from_stoopids.py [stoopids_src_dir]"""
 import re, sys, os, json, shutil, subprocess
-BASE = 'eba3806'   # sh55 pin: main eba3806 (PR104 '1 name / 2-6 N Stoops / 7 All Stoops' copy, Request copy folded too) on top of 2a88017; range also has ec3850c PR103 NFL pill padding (STOOPIDS-only, inert on Hoops); ui.js 1.86.25 (unchanged).
+BASE = '90408da'   # sh57 pin: main 90408da (PR112 Open ends team name). Includes PR106-111; PR106 league.config.js not adopted (Hoops keeps its data layer/keys). PR108 NFL still unreachable via HOOPS-noNFL. ui.js 1.86.26.
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/workspace/stoopids-src'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def src(rel):
@@ -58,6 +58,7 @@ rep('<script src="archive.js?v=1"></script>',
     '<script src="js/league-sched.js"></script><script src="js/store.js"></script><script src="assets/teams.js"></script><script src="js/power-apply.js"></script><script src="js/league.js"></script>'
     '<script src="js/hoops-stoopids.js"></script><script>HOOPS.dataName=' + json.dumps(dn) + ';</script>',
     why='Hoops data layer instead of archive.js (past seasons: js/hoops-archive.js, patch PAUL-e)')
+rep('<script src="league.config.js?v=1"></script>\n', '', why='PR106 league.config.js not used on Hoops: STOOPIDS owners/keys/college feeds would override Hoops values; Hoops keeps its data layer and build swaps')
 rep("const s=document.createElement('script');s.src=(DEMO?'demo/':'')+'data.js?v='+Date.now();\n  s.onload=()=>{D=window.",
     "const s=document.createElement('script');s.src='js/version.js?v='+Date.now();\n  s.onload=async()=>{try{await HOOPS.load()}catch(e){if(!D){$('#main').innerHTML=HOOPS.landingHtml();if(typeof cb==='function')cb();return}}D=window.",
     why='load(): build D from the Hoops league (re-read every 2 min, so drafted rosters appear automatically)')
@@ -75,19 +76,23 @@ rep('<p class="d27sub">8 owners · snake draft', '<p class="d27sub">${D27_OWNERS
 # 2) textdb records -> this league's shoops1- keys
 rep("url:'https://textdb.dev/api/data/stoopids-presence-23658198955328729a557ddb'", "url:HOOPS.url('stoopids-presence-0')", why='presence key')
 rep("url:'https://textdb.dev/api/data/stoopids-bets-2627-9eaa4f66'", "url:HOOPS.url('bets-2627')", why='bets ledger key')
-rep("const REQ_URL='https://textdb.dev/api/data/stoopids-requests-2627-9eaa4f66'", "const REQ_URL=HOOPS.url('requests-2627')", why='bet requests key')
-rep("const CM_URL='https://textdb.dev/api/data/stoopids-commish-2627-9eaa4f66'", "const CM_URL=HOOPS.url('commish-2627')", why='commissioner settings key')
+rep("const REQ_URL=(window.LEAGUE&&LEAGUE.site&&LEAGUE.site.urls&&LEAGUE.site.urls.requests)||'https://textdb.dev/api/data/stoopids-requests-2627-9eaa4f66'", "const REQ_URL=HOOPS.url('requests-2627')", why='bet requests key')
+rep("const CM_URL=(window.LEAGUE&&LEAGUE.site&&LEAGUE.site.urls&&LEAGUE.site.urls.commish)||'https://textdb.dev/api/data/stoopids-commish-2627-9eaa4f66'", "const CM_URL=HOOPS.url('commish-2627')", why='commissioner settings key')
 # 3) this device's localStorage keys are per Hoops league (same origin as the real STOOPIDS site)
 rerep(r"'stoopids[_.]([A-Za-z0-9_.]*)'", r"(HK+'\1')", n=s.count("'stoopids_") + s.count("'stoopids."), why="localStorage 'stoopids_*' -> HK (shoops1.<league>.*)")
 rep("'stoopids-bets-backup-", "HK+'bets-backup-", n=s.count("'stoopids-bets-backup-"), why='bets backup key')
 # 4) hardcoded STOOPIDS crew -> names from the Hoops league joins
-swap_literal('const OWNER_DISP=', 'window.HOOPS_OWNER_DISP', 'OWNER_DISP from the league')
+# PR106: OWNER_DISP=(window.LEAGUE&&LEAGUE.display)||{...}; keep Hoops league names, ignore a missing config.
+_i=s.find('const OWNER_DISP=')
+if _i<0 or s.count('const OWNER_DISP=')!=1: raise SystemExit('missing const OWNER_DISP=')
+_k,_e=literal_end(_i+len('const OWNER_DISP=')-1)
+s=s[:_i+len('const OWNER_DISP=')]+'window.HOOPS_OWNER_DISP'+s[_e:]; LOG.append(('OWNER_DISP from the league',1))
 swap_literal('const OLD_PN=', 'window.HOOPS_OLD_PN', 'no 2025-26 side-bet people')
 swap_literal('const LEGACY_OWNER=', 'window.HOOPS_LEGACY_OWNER', 'no legacy owner renames')
 swap_literal('const DRAFT27=', 'window.HOOPS_DRAFT27', 'draft slots/order from the Hoops draft')
 swap_literal('const DRAFT27_RESULTS=', 'window.HOOPS_DRAFT27_RESULTS', 'draft picks from the Hoops draft')
 swap_literal('const RECAPS=', '[]', 'no weekly write-ups yet')
-rep('<p class="prof-note">Commissioner: Paul</p>', '<p class="prof-note">Commissioner: ${esc(HOOPS.cmName)}</p>', why='commissioner name from the league (sh27: one place now, the locked card)')
+rep('<p class="prof-note">Commissioner: ${esc((window.LEAGUE&&LEAGUE.site&&LEAGUE.site.commissioner)||\'Paul\')}</p>', '<p class="prof-note">Commissioner: ${esc(HOOPS.cmName)}</p>', why='commissioner name from the league (sh27: one place now, the locked card)')
 rep("One small step for man, one giant brick for Murf.", "One small step for man, one giant brick for the bench.", why='tagline without a STOOPIDS name')
 # 5) identity: actions use this device's own manager link (Paul #11 = no act-as-anyone). The Who are you? picker only remembers on this device.
 rep("const b27Who=()=>{const w=whoKey(PS.who)||whoKey(lsGet((HK+'who')));", "const b27Who=()=>{const w=HOOPS.me;", why='bets: only the link-verified manager')
@@ -99,7 +104,7 @@ rep("if(hash===PROF_CM_HASH){PROFCM.tries=0;PROFCM.msg='';lsSet(PROF_CM_TOK,PROF
 rep("function profCmLock(){try{localStorage.removeItem(PROF_CM_TOK)}catch(e){}", "function profCmLock(){try{localStorage.removeItem(PROF_CM_TOK)}catch(e){}HOOPS.cmLock();", why='commish lock')
 rep('<p class="prof-note">That manager has to pick their name again on each device.</p>${resets}',
     '<p class="prof-note">That manager has to pick their name again on each device.</p>${resets}${HOOPS.newLinkHtml()}', why="commish 'Make a new link for [manager]' + 'Give commish to someone else' (sh27: in the Commissioner card under Access)")
-rerep(r"DRAFT_URL='https://stoopids\.github\.io/stoopids/draft2/'", "DRAFT_URL=HOOPS.draftUrl", why='Draft room link -> this league\'s Hoops draft room')
+rerep(r"DRAFT_URL=(?:\(window\.LEAGUE&&LEAGUE\.site&&LEAGUE\.site\.draft_url\)\|\|)\'https://stoopids\.github\.io/stoopids/draft2/\'", "DRAFT_URL=HOOPS.draftUrl", why='Draft room link -> this league\'s Hoops draft room')
 rep('title="AP Top 25: #', 'title="ESPN BPI: #', why='chip rank badge: BPI')
 rep("<b>AP Top 25</b>", "<b>ESPN BPI Power Ranking</b>", why='rankings card title')
 # Paul: with 5-6 managers every manager's team chips sit on ONE line (desktop + mobile); chips shrink instead of wrapping
@@ -126,6 +131,15 @@ rerep(r"const SITE_TITLE='[^']*';", "const SITE_TITLE='Stoopids Hoops · NBA Fan
 rerep(r'aria-label="The \w+ crew\. Tap to enlarge the photo\."', 'aria-label="Stoopids Hoops banner. Tap to enlarge the photo."', why='hero label')
 rep("assets/hero-wide.jpg?v=4", "assets/hoops-hero-wide.jpg?v=1", n=s.count("assets/hero-wide.jpg?v=4"), why='NBA hero (not the STOOPIDS crew photo)')
 rep("assets/hero-mobile.jpg?v=4", "assets/hoops-hero-mobile.jpg?v=1", n=s.count("assets/hero-mobile.jpg?v=4"), why='NBA hero mobile')
+# PR106 wraps some ESPN URLs in LEAGUE.espn fallbacks; keep the Hoops NBA targets on those fallbacks (no league.config.js).
+rep("'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball'",
+    "'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'",
+    n=s.count("'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball'"),
+    why='ESPN NBA site_root fallback (box score + live poll)')
+rep("||'basketball/mens-college-basketball')+'/scoreboard",
+    "||'basketball/nba')+'/scoreboard",
+    n=s.count("||'basketball/mens-college-basketball')+'/scoreboard"),
+    why='ESPN NBA upset/scoreboard sport fallback')
 rep("sports/basketball/mens-college-basketball/scoreboard", "sports/basketball/nba/scoreboard", n=s.count("sports/basketball/mens-college-basketball/scoreboard"), why='ESPN NBA live scores')
 rep("sports/basketball/mens-college-basketball/rankings", "sports/basketball/nba/rankings", why='no AP poll in the NBA (falls back to BPI from D.ranks)')
 rerep(r"if\(n>=1&&n<=25\)\{m\[String\(t\.espn_id\|\|tid\)\]=n;", "if(n>=1&&n<=30){m[String(t.espn_id||tid)]=n;", why='BPI ranks all 30 teams')
