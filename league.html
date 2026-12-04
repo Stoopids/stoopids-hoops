@@ -995,7 +995,7 @@ html body .card.oc .chips.school-grid .chip .cr{grid-column:2!important;grid-row
 </section><!--</CHAT>-->
 <footer id="foot"></footer>
 <script src="shared/ui.js?v=1.86.26.sh57"></script>
-<script src="js/version.js"></script><script src="js/core.js"></script><script src="js/scoring.js"></script><script src="js/league-d.js"></script><script src="js/league-sched.js"></script><script src="js/store.js"></script><script src="assets/teams.js"></script><script src="js/power-apply.js"></script><script src="js/league.js"></script><script src="js/hoops-archive.js"></script><script src="js/hoops-stoopids.js"></script><script>HOOPS.dataName="STOOPIDS_DATA";</script>
+<script src="js/version.js"></script><script src="js/core.js"></script><script src="js/scoring.js"></script><script src="js/league-d.js"></script><script src="js/league-sched.js"></script><script src="js/store.js"></script><script src="assets/teams.js"></script><script src="js/power-apply.js"></script><script src="js/league.js"></script><script src="js/hoops-recaps.js"></script><script src="js/hoops-archive.js"></script><script src="js/hoops-stoopids.js"></script><script>HOOPS.dataName="STOOPIDS_DATA";</script>
 <script>
 (function(){const L=window.LEAGUE&&LEAGUE.site;if(!L)return;if(L.title)document.title=L.title;const h=document.querySelector('.s12-hd h1');if(h&&L.app_html)h.innerHTML=L.app_html;const p=document.getElementById('lpres');if(p&&L.presents)p.textContent=L.presents;const hero=document.querySelector('.hero');if(hero&&L.hero_label)hero.setAttribute('aria-label',L.hero_label);const sh=document.getElementById('s12Share');if(sh&&L.share_label)sh.setAttribute('aria-label',L.share_label);})();
 /*<S25-SHARED>*/
@@ -2522,7 +2522,7 @@ const D27_START='2000-01-01T00:00:00Z';let D27_OWNERS=8,D27_ROUNDS=8,D27_TOTAL=D
 function d27Done(){const r=DRAFT27_RESULTS;if(!r)return false;const t=r.draft_completed_at||r.completed_at,ms=t?Date.parse(t):NaN;
   return isFinite(ms)&&ms>=Date.parse(D27_START)&&Array.isArray(r.picks)&&r.picks.length===D27_TOTAL}
 /* Weekly write-ups for the Recap tab: Monday recaps + milestone specials. Newest first by date. Add entries like {date:'2026-11-09',title:'Week 1',kind:'weekly',body:'...'} (kind 'weekly' | 'special'). body is plain text (escaped). */
-const RECAPS=[];
+const RECAPS=((window.HOOPS_RECAPS||{})[String((window.HOOPS&&HOOPS.id)||'').toUpperCase()]||[]);
 function vDraftTab(){return vDraft27()}   /* s26s: STOOPIDS drafted by hand; board always shows, no gate, no draft-room button */
 function vRecap(){/*<S27-RECAP> weekly write-ups first (newest first), then the draft grades, then the draft board (was the Draft tab) */
   const L=RECAPS.filter(x=>x&&x.title).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
