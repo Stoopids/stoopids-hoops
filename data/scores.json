@@ -4,7 +4,7 @@
   "label": "",
   "season": "2026-27",
   "as_of": "2026-12-04",
-  "generated_at_utc": "2026-12-04T09:38:53Z",
+  "generated_at_utc": "2026-12-04T18:24:07Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
@@ -8828,7 +8828,7 @@
         "fav_name": "MIA",
         "aml": 331,
         "hml": -423,
-        "p": "DraftKings",
+        "p": "Draft Kings",
         "type": "close"
       }
     },
@@ -8860,7 +8860,7 @@
         "fav_name": "CLE",
         "aml": -188,
         "hml": 157,
-        "p": "DraftKings",
+        "p": "Draft Kings",
         "type": "close"
       }
     },
@@ -8892,7 +8892,7 @@
         "fav_name": "POR",
         "aml": 331,
         "hml": -423,
-        "p": "DraftKings",
+        "p": "Draft Kings",
         "type": "close"
       }
     },
@@ -8920,11 +8920,11 @@
         "fav": "20",
         "dog": "1",
         "sp": 1.5,
-        "ou": 227.5,
+        "ou": 226.5,
         "fav_name": "PHI",
-        "aml": -117,
-        "hml": -101,
-        "p": "DraftKings"
+        "aml": -114,
+        "hml": -104,
+        "p": "Draft Kings"
       }
     },
     {
@@ -8953,9 +8953,9 @@
         "sp": 8.5,
         "ou": 223.5,
         "fav_name": "SA",
-        "aml": -345,
-        "hml": 276,
-        "p": "DraftKings"
+        "aml": -327,
+        "hml": 263,
+        "p": "Draft Kings"
       }
     },
     {
@@ -8986,7 +8986,7 @@
         "fav_name": "BOS",
         "aml": -148,
         "hml": 124,
-        "p": "DraftKings"
+        "p": "Draft Kings"
       }
     },
     {
@@ -9017,7 +9017,7 @@
         "fav_name": "POR",
         "aml": 171,
         "hml": -205,
-        "p": "DraftKings"
+        "p": "Draft Kings"
       }
     },
     {
