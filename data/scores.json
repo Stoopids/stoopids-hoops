@@ -3,8 +3,8 @@
   "sample": false,
   "label": "",
   "season": "2026-27",
-  "as_of": "2026-12-04",
-  "generated_at_utc": "2026-12-05T01:13:50Z",
+  "as_of": "2026-12-05",
+  "generated_at_utc": "2026-12-05T09:13:09Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
@@ -69,15 +69,15 @@
       "conference": "East"
     },
     "1": {
-      "w": 13,
+      "w": 14,
       "l": 8,
-      "playoffSeed": 5,
+      "playoffSeed": 4,
       "conference": "East"
     },
     "2": {
       "w": 14,
       "l": 8,
-      "playoffSeed": 4,
+      "playoffSeed": 5,
       "conference": "East"
     },
     "14": {
@@ -94,7 +94,7 @@
     },
     "20": {
       "w": 18,
-      "l": 5,
+      "l": 6,
       "playoffSeed": 1,
       "conference": "East"
     },
@@ -143,13 +143,13 @@
     "7": {
       "w": 11,
       "l": 9,
-      "playoffSeed": 8,
+      "playoffSeed": 7,
       "conference": "West"
     },
     "6": {
       "w": 12,
-      "l": 9,
-      "playoffSeed": 7,
+      "l": 10,
+      "playoffSeed": 8,
       "conference": "West"
     },
     "29": {
@@ -183,7 +183,7 @@
       "conference": "West"
     },
     "24": {
-      "w": 18,
+      "w": 19,
       "l": 5,
       "playoffSeed": 1,
       "conference": "West"
@@ -8900,19 +8900,19 @@
       "id": "401909450",
       "day": "2026-12-04",
       "start": "2026-12-05T00:00Z",
-      "status": "live",
+      "status": "final",
       "kind": "cup",
       "round": "Cup Quarterfinals",
       "neutral": false,
       "home": {
         "id": "1",
-        "score": 51,
+        "score": 107,
         "seed": null,
         "short": "ATL"
       },
       "away": {
         "id": "20",
-        "score": 59,
+        "score": 98,
         "seed": null,
         "short": "PHI"
       },
@@ -8924,26 +8924,27 @@
         "fav_name": "PHI",
         "aml": -115,
         "hml": -103,
-        "p": "Draft Kings"
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
       "id": "401909451",
       "day": "2026-12-04",
       "start": "2026-12-05T02:30Z",
-      "status": "scheduled",
+      "status": "final",
       "kind": "cup",
       "round": "Cup Quarterfinals",
       "neutral": false,
       "home": {
         "id": "6",
-        "score": null,
+        "score": 122,
         "seed": null,
         "short": "DAL"
       },
       "away": {
         "id": "24",
-        "score": null,
+        "score": 129,
         "seed": null,
         "short": "SA"
       },
@@ -8955,7 +8956,8 @@
         "fav_name": "SA",
         "aml": -327,
         "hml": 263,
-        "p": "Draft Kings"
+        "p": "DraftKings",
+        "type": "close"
       }
     },
     {
@@ -8986,7 +8988,7 @@
         "fav_name": "BOS",
         "aml": -185,
         "hml": 155,
-        "p": "Draft Kings"
+        "p": "DraftKings"
       }
     },
     {
@@ -9012,12 +9014,12 @@
       "line": {
         "fav": "22",
         "dog": "29",
-        "sp": 5.5,
+        "sp": 3.5,
         "ou": 224.5,
         "fav_name": "POR",
-        "aml": 171,
-        "hml": -205,
-        "p": "Draft Kings"
+        "aml": 136,
+        "hml": -162,
+        "p": "DraftKings"
       }
     },
     {
@@ -9048,7 +9050,7 @@
         "fav_name": "HOU",
         "aml": 300,
         "hml": -378,
-        "p": "Draft Kings"
+        "p": "DraftKings"
       }
     },
     {
@@ -9070,6 +9072,16 @@
         "score": null,
         "seed": null,
         "short": "MIL"
+      },
+      "line": {
+        "fav": "26",
+        "dog": "15",
+        "sp": 2.5,
+        "ou": 232.5,
+        "fav_name": "UTAH",
+        "aml": 119,
+        "hml": -142,
+        "p": "DraftKings"
       }
     },
     {
@@ -9091,6 +9103,16 @@
         "score": null,
         "seed": null,
         "short": "ORL"
+      },
+      "line": {
+        "fav": "5",
+        "dog": "19",
+        "sp": 3.5,
+        "ou": 221.5,
+        "fav_name": "CLE",
+        "aml": 125,
+        "hml": -148,
+        "p": "DraftKings"
       }
     },
     {
@@ -9112,6 +9134,16 @@
         "score": null,
         "seed": null,
         "short": "WSH"
+      },
+      "line": {
+        "fav": "18",
+        "dog": "27",
+        "sp": 12.5,
+        "ou": 215.5,
+        "fav_name": "NY",
+        "aml": 412,
+        "hml": -546,
+        "p": "DraftKings"
       }
     },
     {
@@ -9163,7 +9195,7 @@
         "fav_name": "LAL",
         "aml": -136,
         "hml": 115,
-        "p": "Draft Kings"
+        "p": "DraftKings"
       }
     },
     {
