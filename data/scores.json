@@ -4,7 +4,7 @@
   "label": "",
   "season": "2026-27",
   "as_of": "2026-12-05",
-  "generated_at_utc": "2026-12-05T09:13:09Z",
+  "generated_at_utc": "2026-12-05T18:09:28Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
@@ -8983,11 +8983,11 @@
       "line": {
         "fav": "2",
         "dog": "8",
-        "sp": 4.5,
-        "ou": 206.5,
+        "sp": 5.5,
+        "ou": 207.5,
         "fav_name": "BOS",
-        "aml": -185,
-        "hml": 155,
+        "aml": -218,
+        "hml": 181,
         "p": "DraftKings"
       }
     },
@@ -9014,11 +9014,11 @@
       "line": {
         "fav": "22",
         "dog": "29",
-        "sp": 3.5,
+        "sp": 4.5,
         "ou": 224.5,
         "fav_name": "POR",
-        "aml": 136,
-        "hml": -162,
+        "aml": 160,
+        "hml": -192,
         "p": "DraftKings"
       }
     },
@@ -9045,11 +9045,11 @@
       "line": {
         "fav": "10",
         "dog": "21",
-        "sp": 8.5,
+        "sp": 10.5,
         "ou": 220.5,
         "fav_name": "HOU",
-        "aml": 300,
-        "hml": -378,
+        "aml": 312,
+        "hml": -395,
         "p": "DraftKings"
       }
     },
@@ -9076,11 +9076,11 @@
       "line": {
         "fav": "26",
         "dog": "15",
-        "sp": 2.5,
-        "ou": 232.5,
+        "sp": 3.5,
+        "ou": 231.5,
         "fav_name": "UTAH",
-        "aml": 119,
-        "hml": -142,
+        "aml": 129,
+        "hml": -153,
         "p": "DraftKings"
       }
     },
@@ -9107,11 +9107,11 @@
       "line": {
         "fav": "5",
         "dog": "19",
-        "sp": 3.5,
-        "ou": 221.5,
+        "sp": 2.5,
+        "ou": 220.5,
         "fav_name": "CLE",
-        "aml": 125,
-        "hml": -148,
+        "aml": 113,
+        "hml": -134,
         "p": "DraftKings"
       }
     },
@@ -9138,11 +9138,11 @@
       "line": {
         "fav": "18",
         "dog": "27",
-        "sp": 12.5,
-        "ou": 215.5,
+        "sp": 11.5,
+        "ou": 216.5,
         "fav_name": "NY",
-        "aml": 412,
-        "hml": -546,
+        "aml": 371,
+        "hml": -484,
         "p": "DraftKings"
       }
     },
@@ -9165,6 +9165,16 @@
         "score": null,
         "seed": null,
         "short": "LAC"
+      },
+      "line": {
+        "fav": "16",
+        "dog": "12",
+        "sp": 7.5,
+        "ou": 221.5,
+        "fav_name": "MIN",
+        "aml": 234,
+        "hml": -288,
+        "p": "DraftKings"
       }
     },
     {
@@ -9191,7 +9201,7 @@
         "fav": "13",
         "dog": "25",
         "sp": 2.5,
-        "ou": 223.5,
+        "ou": 224.5,
         "fav_name": "LAL",
         "aml": -136,
         "hml": 115,
@@ -9217,6 +9227,16 @@
         "score": null,
         "seed": null,
         "short": "SAC"
+      },
+      "line": {
+        "fav": "7",
+        "dog": "23",
+        "sp": 14.5,
+        "ou": 228.5,
+        "fav_name": "DEN",
+        "aml": 554,
+        "hml": -790,
+        "p": "DraftKings"
       }
     },
     {
