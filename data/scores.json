@@ -4,7 +4,7 @@
   "label": "",
   "season": "2026-27",
   "as_of": "2026-12-04",
-  "generated_at_utc": "2026-12-04T18:24:07Z",
+  "generated_at_utc": "2026-12-05T01:13:50Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
@@ -8900,19 +8900,19 @@
       "id": "401909450",
       "day": "2026-12-04",
       "start": "2026-12-05T00:00Z",
-      "status": "scheduled",
+      "status": "live",
       "kind": "cup",
       "round": "Cup Quarterfinals",
       "neutral": false,
       "home": {
         "id": "1",
-        "score": null,
+        "score": 51,
         "seed": null,
         "short": "ATL"
       },
       "away": {
         "id": "20",
-        "score": null,
+        "score": 59,
         "seed": null,
         "short": "PHI"
       },
@@ -8922,8 +8922,8 @@
         "sp": 1.5,
         "ou": 226.5,
         "fav_name": "PHI",
-        "aml": -114,
-        "hml": -104,
+        "aml": -115,
+        "hml": -103,
         "p": "Draft Kings"
       }
     },
@@ -8951,7 +8951,7 @@
         "fav": "24",
         "dog": "6",
         "sp": 8.5,
-        "ou": 223.5,
+        "ou": 224.5,
         "fav_name": "SA",
         "aml": -327,
         "hml": 263,
@@ -8981,11 +8981,11 @@
       "line": {
         "fav": "2",
         "dog": "8",
-        "sp": 2.5,
-        "ou": 207.5,
+        "sp": 4.5,
+        "ou": 206.5,
         "fav_name": "BOS",
-        "aml": -148,
-        "hml": 124,
+        "aml": -185,
+        "hml": 155,
         "p": "Draft Kings"
       }
     },
@@ -9012,7 +9012,7 @@
       "line": {
         "fav": "22",
         "dog": "29",
-        "sp": 4.5,
+        "sp": 5.5,
         "ou": 224.5,
         "fav_name": "POR",
         "aml": 171,
@@ -9039,6 +9039,16 @@
         "score": null,
         "seed": null,
         "short": "PHX"
+      },
+      "line": {
+        "fav": "10",
+        "dog": "21",
+        "sp": 8.5,
+        "ou": 220.5,
+        "fav_name": "HOU",
+        "aml": 300,
+        "hml": -378,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9144,6 +9154,16 @@
         "score": null,
         "seed": null,
         "short": "LAL"
+      },
+      "line": {
+        "fav": "13",
+        "dog": "25",
+        "sp": 2.5,
+        "ou": 223.5,
+        "fav_name": "LAL",
+        "aml": -136,
+        "hml": 115,
+        "p": "Draft Kings"
       }
     },
     {
