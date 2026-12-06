@@ -4,7 +4,7 @@
   "label": "",
   "season": "2026-27",
   "as_of": "2026-12-05",
-  "generated_at_utc": "2026-12-05T18:09:28Z",
+  "generated_at_utc": "2026-12-06T00:07:55Z",
   "source": "espn",
   "seed_lock": false,
   "standings": {
@@ -8924,7 +8924,7 @@
         "fav_name": "PHI",
         "aml": -115,
         "hml": -103,
-        "p": "DraftKings",
+        "p": "Draft Kings",
         "type": "close"
       }
     },
@@ -8956,7 +8956,7 @@
         "fav_name": "SA",
         "aml": -327,
         "hml": 263,
-        "p": "DraftKings",
+        "p": "Draft Kings",
         "type": "close"
       }
     },
@@ -8984,11 +8984,11 @@
         "fav": "2",
         "dog": "8",
         "sp": 5.5,
-        "ou": 207.5,
+        "ou": 205.5,
         "fav_name": "BOS",
-        "aml": -218,
-        "hml": 181,
-        "p": "DraftKings"
+        "aml": -205,
+        "hml": 171,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9014,12 +9014,12 @@
       "line": {
         "fav": "22",
         "dog": "29",
-        "sp": 4.5,
-        "ou": 224.5,
+        "sp": 3.5,
+        "ou": 223.5,
         "fav_name": "POR",
-        "aml": 160,
-        "hml": -192,
-        "p": "DraftKings"
+        "aml": 142,
+        "hml": -170,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9045,12 +9045,12 @@
       "line": {
         "fav": "10",
         "dog": "21",
-        "sp": 10.5,
+        "sp": 9.5,
         "ou": 220.5,
         "fav_name": "HOU",
-        "aml": 312,
-        "hml": -395,
-        "p": "DraftKings"
+        "aml": 322,
+        "hml": -410,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9077,11 +9077,11 @@
         "fav": "26",
         "dog": "15",
         "sp": 3.5,
-        "ou": 231.5,
+        "ou": 229.5,
         "fav_name": "UTAH",
-        "aml": 129,
-        "hml": -153,
-        "p": "DraftKings"
+        "aml": 136,
+        "hml": -162,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9107,12 +9107,12 @@
       "line": {
         "fav": "5",
         "dog": "19",
-        "sp": 2.5,
-        "ou": 220.5,
+        "sp": 1.5,
+        "ou": 221.5,
         "fav_name": "CLE",
         "aml": 113,
         "hml": -134,
-        "p": "DraftKings"
+        "p": "Draft Kings"
       }
     },
     {
@@ -9141,9 +9141,9 @@
         "sp": 11.5,
         "ou": 216.5,
         "fav_name": "NY",
-        "aml": 371,
-        "hml": -484,
-        "p": "DraftKings"
+        "aml": 401,
+        "hml": -530,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9169,12 +9169,12 @@
       "line": {
         "fav": "16",
         "dog": "12",
-        "sp": 7.5,
-        "ou": 221.5,
+        "sp": 6.5,
+        "ou": 220.5,
         "fav_name": "MIN",
-        "aml": 234,
-        "hml": -288,
-        "p": "DraftKings"
+        "aml": 227,
+        "hml": -277,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9205,7 +9205,7 @@
         "fav_name": "LAL",
         "aml": -136,
         "hml": 115,
-        "p": "DraftKings"
+        "p": "Draft Kings"
       }
     },
     {
@@ -9234,9 +9234,9 @@
         "sp": 14.5,
         "ou": 228.5,
         "fav_name": "DEN",
-        "aml": 554,
-        "hml": -790,
-        "p": "DraftKings"
+        "aml": 580,
+        "hml": -840,
+        "p": "Draft Kings"
       }
     },
     {
@@ -9321,6 +9321,27 @@
         "score": null,
         "seed": null,
         "short": "GS"
+      }
+    },
+    {
+      "id": "401937080",
+      "day": "2026-12-08",
+      "start": "2026-12-08T05:00Z",
+      "status": "scheduled",
+      "kind": "cup",
+      "round": "Cup Semifinals",
+      "neutral": false,
+      "home": {
+        "id": "-1",
+        "score": null,
+        "seed": null,
+        "short": "TBD"
+      },
+      "away": {
+        "id": "24",
+        "score": null,
+        "seed": null,
+        "short": "SA"
       }
     },
     {
