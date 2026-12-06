@@ -1,522 +1,510 @@
 {
- "page": [
-  {
-   "tag": "BUG-8",
-   "why": "Bets pin: overflow-anchor:none was set on body only (it does not inherit), so the pinned #main scroller still let Chrome re-anchor mid-render and nudge the list on a background refresh; NO-JUMP (njPin) keeps the place instead",
-   "old": "body.hdr-away{overflow-anchor:none}",
-   "new": "body.hdr-away,body.hdr-away #main{overflow-anchor:none}/*BUG-8*/"
-  },
-  {
-   "tag": "BUG-8",
-   "why": "Bets pin: background re-renders (bets polls, live scores, data reload) keep the pinned list in place too. NO-JUMP only restored the page scroll, but while the Bets bars are pinned the list scrolls inside #main, so a refresh could nudge it (20px on mobile)",
-   "old": "let NJ_SELF=0;const njScroll=y=>{NJ_SELF=Date.now();window.scrollTo(0,Math.max(0,y))};",
-   "new": "let NJ_SELF=0;/*<BUG-8>*/const njPin=()=>{const m=document.getElementById('main');return m&&document.body.classList.contains('hdr-away')&&getComputedStyle(m).position==='fixed'?m:null};/*</BUG-8>*/const njScroll=y=>{NJ_SELF=Date.now();/*<BUG-8>*/const pm=njPin();if(pm){pm.scrollTop+=y-(window.scrollY||0);return}/*</BUG-8>*/window.scrollTo(0,Math.max(0,y))};"
-  },
-  {
-   "tag": "BUG-8",
-   "why": "Bets pin on mobile: the pinned Bets bar kept 8px bottom padding (6px unpinned), so it grew 2px and nudged the list at the pin",
-   "old": "background:var(--bg,#0e121b)!important;padding:4px 12px 8px!important}",
-   "new": "background:var(--bg,#0e121b)!important;padding:4px 12px 6px!important/*BUG-8: same height as the unpinned bar*/}"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "PWA: register the Hoops service worker (STOOPIDS unregisters)",
-   "old": "  if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});",
-   "new": "  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(reg){if(reg.waiting)reg.waiting.postMessage('skip');if(reg.installing)reg.installing.addEventListener('statechange',function(){if(this.state==='installed')this.postMessage('skip')})}).catch(function(){});/*<BUG-10> no reload when the worker takes control: it is network-first, so this page is already fresh, and the reload made every first visit and every new build load twice (loader, page, loader again) </BUG-10>*/}"
-  },
-  {
-   "tag": "NBA",
-   "why": "live ESPN NBA scores: add games missing from the baked schedule",
-   "old": "/* a batch of ESPN events -> overlay + stats */",
-   "new": "/* a batch of ESPN events -> overlay + stats */\nfunction lvOwners(tid){tid=String(tid||'');if(!tid||!D||!D.owners)return[];const o=D.owners.find(ow=>(ow.teams||[]).some(x=>String(x.tid)===tid));return o&&o.name?[o.name]:[]}\nfunction lvShortOf(id,fb){const t=(D&&D.teams&&D.teams[id])||{};return t.short||t.abbr||t.name||fb||''}\nfunction lvFromEvent(e){const ev=lvParse(e);if(!ev||!ev.home||!ev.away||!ev.home.id||!ev.away.id)return null;if(ev.status==='other')return null;\n  const raw=(e.competitions||[])[0]||{},comp=id=>(raw.competitors||[]).find(x=>String((x.team||{}).id)===String(id))||{};\n  const short=id=>{const tm=(comp(id).team||{});return lvShortOf(id,tm.abbreviation||tm.shortDisplayName||tm.location||'')};\n  const side=s=>{const ow=lvOwners(s.id);return{id:String(s.id),score:s.score,seed:s.seed||null,short:short(s.id),owners:ow,pool:!!ow.length,win:!!s.win}};\n  const note=(((raw.notes||[])[0])||{}).headline||'',stype=(e.season||{}).type;let kind='reg',round='';\n  if(stype===5||/play-?in/i.test(note)){kind='playin';round=note||'Play-In'}\n  else if(/NBA Cup/i.test(note)&&(/quarter|semi|champ/i.test(note))){kind='cup';round=/champ/i.test(note)?'Cup Championship':/semi/i.test(note)?'Cup Semifinals':'Cup Quarterfinals'}\n  else if(stype===3){kind='playoff';round=note.split(' - ').pop()||note}\n  const start=ev.start||e.date||null,day=start?lvEtDay(start):(e.date||'').slice(0,10);\n  const g={id:String(ev.id),day,start,status:ev.status,kind,round,neutral:!!raw.neutralSite,home:side(ev.home),away:side(ev.away),line:null,upset:null,src:'espn'};\n  g.h2h=!!(g.home.owners.length&&g.away.owners.length&&g.home.owners[0]!==g.away.owners[0]);\n  g.civil=!!(g.home.owners.length&&g.away.owners.length&&g.home.owners[0]===g.away.owners[0]);return g}\nfunction lvAdd(g){if(!D||!g)return false;D.games=D.games||[];if(D.games.some(x=>String(x.id)===String(g.id)))return false;D.games.push(g);\n  const row=(us,them,site)=>({id:g.id,day:g.day,start:g.start,status:g.status,kind:g.kind,round:g.round,site,opp:them.short,oppId:them.id,us:us.score,them:them.score,res:g.status==='final'&&us.score!=null&&them.score!=null&&us.score!==them.score?(us.score>them.score?'W':'L'):null,src:'espn'});\n  const addTG=(us,them,site)=>{const id=String(us.id);if(!D.team_games)D.team_games={};(D.team_games[id]=D.team_games[id]||[]).push(row(us,them,site))};\n  addTG(g.home,g.away,'H');addTG(g.away,g.home,'A');if(D.meta)D.meta.games_loaded=(D.games||[]).length;return true}"
-  },
-  {
-   "tag": "NBA",
-   "why": "live ESPN NBA scores: add missing games",
-   "old": "  (events||[]).forEach(e=>{const ev=lvParse(e);if(!ev)return;const g=lvFind(ev);if(!g)return;matched++;",
-   "new": "  (events||[]).forEach(e=>{const ev=lvParse(e);if(!ev)return;let g=lvFind(ev);\n    if(!g){const ng=lvFromEvent(e);if(ng&&lvAdd(ng)){g=ng;changed++}}\n    if(!g)return;matched++;"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "manager link keeps ?l=<league>",
-   "old": "/*<S29E-MGR>*/function s29eMgrUrl(){return location.origin+location.pathname.replace(/index\\.html$/,'')}   // plain site URL: origin+pathname only (never view=1, admin, key or any other param)",
-   "new": "/*<S29E-MGR>*/function s29eMgrUrl(){const base=location.origin+location.pathname.replace(/index\\.html$/,'');const l=hoopsLeagueId();return l?base+(base.indexOf('?')>=0?'&':'?')+'l='+encodeURIComponent(l):base}   // this league's page (?l=); never view=1, admin, key or token"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "public link keeps ?l=<league>",
-   "old": "function s12PublicUrl(){let u;try{u=new URL(location.href)}catch(e){return location.origin+location.pathname+'?view=1'}\n  u.search='';u.searchParams.set('view','1');if(!/^#[A-Za-z0-9_\\/-]*$/.test(u.hash))u.hash='';return u.origin+u.pathname+u.search+(u.hash||'')}",
-   "new": "function s12PublicUrl(){let u;try{u=new URL(location.href)}catch(e){const l=hoopsLeagueId();return location.origin+location.pathname+'?'+(l?'l='+encodeURIComponent(l)+'&':'')+'view=1'}\n  u.search='';const l=hoopsLeagueId();if(l)u.searchParams.set('l',l);u.searchParams.set('view','1');if(!/^#[A-Za-z0-9_\\/-]*$/.test(u.hash))u.hash='';return u.origin+u.pathname+u.search+(u.hash||'')}"
-  },
-  {
-   "tag": "NBA",
-   "why": "old form note: NBA example (the button label stays as STOOPIDS has it)",
-   "old": "   <div class=\"note\">Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.</div>\n   <textarea maxlength=\"140\" id=\"sb_text\" class=\"sb-ta\" placeholder=\"Terms, in words (e.g. Kurmoji bets Ken 100K that Duke covers -4.5)\">${esc(f.text||'')}</textarea>`;",
-   "new": "   <div class=\"note\">Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.</div>\n   <textarea maxlength=\"140\" id=\"sb_text\" class=\"sb-ta\" placeholder=\"Terms, in words (e.g. Kurmoji bets Ken 100K that Knicks cover -4.5)\">${esc(f.text||'')}</textarea>`;"
-  },
-  {
-   "tag": "NBA",
-   "why": "tip example with NBA teams",
-   "old": "const S27_TIPS={who:'Tap one or more managers. Several = one bet, one result.',text:'Write it as you say it: \"Kansas -4 beats Duke\".',amt:()=>'Minimum '+PULK.minAmt,/*<STEP12-TIPS>*/pterms:'Say what the pool is, e.g. “STOOPIDS season-long tournament pool”.',ppl:'You’re in automatically. Tap everyone else who’s in.',buy:()=>'Buy-in per person, minimum '+PULK.minAmt+'. The pot is buy-in × people in.',pay:'Amounts only; you pick who finished where when you settle it. They must add up to the pot. Optional: leave blank to fill in when it’s over.',/*</STEP12-TIPS>*/odds:'If you’re right, they owe amount × first ÷ second. Even = 1-1.',rqwho:'Tap one or more managers.',rqamt:()=>'Amount for each acceptance. Minimum '+PULK.minAmt+'.',rqodds:'Per acceptance: if you are right, they owe amount × first ÷ second. Even = 1-1. Nothing is posted until you send the request.',rqmany:'How many Stoops can accept. Each acceptance is its own bet. This does not pick a winner.',rqexp:'The invitation closes then. It does not settle the bet or pick a winner.',auto:'A clear game bet (team, spread or total, date) can be matched to an ESPN final. After the final, scores propose the result. You confirm it; nothing settles on its own.',manual:'Unclear bets: you enter the result yourself after the game.',when:'Sorting only. It does not settle the bet, pick a winner, or close a request.'};",
-   "new": "const S27_TIPS={who:'Tap one or more managers. Several = one bet, one result.',text:'Write it as you say it: \"Knicks -4 beats Celtics\".',amt:()=>'Minimum '+PULK.minAmt,/*<STEP12-TIPS>*/pterms:'Say what the pool is, e.g. “STOOPIDS season-long tournament pool”.',ppl:'You’re in automatically. Tap everyone else who’s in.',buy:()=>'Buy-in per person, minimum '+PULK.minAmt+'. The pot is buy-in × people in.',pay:'Amounts only; you pick who finished where when you settle it. They must add up to the pot. Optional: leave blank to fill in when it’s over.',/*</STEP12-TIPS>*/odds:'If you’re right, they owe amount × first ÷ second. Even = 1-1.',rqwho:'Tap one or more managers.',rqamt:()=>'Amount for each acceptance. Minimum '+PULK.minAmt+'.',rqodds:'Per acceptance: if you are right, they owe amount × first ÷ second. Even = 1-1. Nothing is posted until you send the request.',rqmany:'How many Stoops can accept. Each acceptance is its own bet. This does not pick a winner.',rqexp:'The invitation closes then. It does not settle the bet or pick a winner.',auto:'A clear game bet (team, spread or total, date) can be matched to an ESPN final. After the final, scores propose the result. You confirm it; nothing settles on its own.',manual:'Unclear bets: you enter the result yourself after the game.',when:'Sorting only. It does not settle the bet, pick a winner, or close a request.'};"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "view link keeps ?l=<league>",
-   "old": "function s29ViewUrl(h){h=String(h||'').replace(/[^A-Za-z0-9_\\/-]/g,'');return location.origin+location.pathname+'?view=1'+(h?'#'+h:'')}/*</S29B-SHARE>*/",
-   "new": "function s29ViewUrl(h){h=String(h||'').replace(/[^A-Za-z0-9_\\/-]/g,'');const q=new URLSearchParams();const l=hoopsLeagueId();if(l)q.set('l',l);q.set('view','1');return location.origin+location.pathname+'?'+q.toString()+(h?'#'+h:'')}/*</S29B-SHARE>*/"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "remember last league/tab for the Hoops home page (sh30: STOOPIDS 31f8d2d now saves the Bets sub-tab in the tab key; kept)",
-   "old": "function s24Put(push){try{s26wMan(s24HashOf(tab));const want=s24Url(s24RouteHash());try{sessionStorage.setItem((HK+'tab'),s24RouteHash())}catch(_){}if(location.pathname+location.search+location.hash===want)return;history[push?'pushState':'replaceState'](null,'',want)}catch(e){}}",
-   "new": "function s24Put(push){try{s26wMan(s24HashOf(tab));const want=s24Url(s24RouteHash());try{sessionStorage.setItem((HK+'tab'),s24RouteHash())}catch(_){}try{sessionStorage.setItem('shoops.launched','1')}catch(_){}try{const lid=hoopsLeagueId(),t=s24HashOf(tab);if(lid&&!DEMO&&/^[a-z]{3,12}$/.test(t))localStorage.setItem('shoops.lastsite',JSON.stringify({id:lid,t:t,at:Date.now()}));if(window.HOOPS&&HOOPS.saveLastSite)HOOPS.saveLastSite(t)}catch(_){}if(location.pathname+location.search+location.hash===want)return;history[push?'pushState':'replaceState'](null,'',want)}catch(e){}}"
-  },
-  {
-   "tag": "NBA",
-   "why": "paste example with NBA teams",
-   "old": "  let h=`<div class=\"card s29e-paste\" id=\"s29ePaste\"><label for=\"s29eIn\"><b>Paste a bet</b> <span class=\"note\">· e.g. “ken v paul 2-1 odds, duke +4 v Virginia”</span></label><textarea id=\"s29eIn\" class=\"sb-in b27-in s29e-in\" rows=\"2\" maxlength=\"300\" placeholder=\"Paste the WhatsApp line here\">${esc(U.pzTxt||'')}</textarea><div class=\"b27-act s29e-act\"><button type=\"button\" class=\"btn sec\" id=\"s29eRead\" onclick=\"s29eRead()\">Read it</button>${p?'<button type=\"button\" class=\"btn sec\" onclick=\"s29eClear()\">Clear</button>':''}</div>`;",
-   "new": "  let h=`<div class=\"card s29e-paste\" id=\"s29ePaste\"><label for=\"s29eIn\"><b>Paste a bet</b> <span class=\"note\">· e.g. “ken v paul 2-1 odds, knicks +4 v Celtics”</span></label><textarea id=\"s29eIn\" class=\"sb-in b27-in s29e-in\" rows=\"2\" maxlength=\"300\" placeholder=\"Paste the WhatsApp line here\">${esc(U.pzTxt||'')}</textarea><div class=\"b27-act s29e-act\"><button type=\"button\" class=\"btn sec\" id=\"s29eRead\" onclick=\"s29eRead()\">Read it</button>${p?'<button type=\"button\" class=\"btn sec\" onclick=\"s29eClear()\">Clear</button>':''}</div>`;"
-  },
-  {
-   "tag": "NBA",
-   "why": "live ESPN NBA scores: poll today/tomorrow/next day (ET) and recent unfinished games",
-   "old": "  const today=ETK.format(new Date(now)),hot=((D&&D.games)||[]).filter(g=>lvHot(g,now)),set=[...new Set(hot.map(g=>g.day).filter(Boolean))];\n  if(!set.length)return [today];\n  set.sort((a,b)=>Math.abs(Date.parse(a)-Date.parse(today))-Math.abs(Date.parse(b)-Date.parse(today)));\n  return set.slice(0,LVC.maxDays).sort();",
-   "new": "function lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}\n  const today=lvEtDay(now),tom=lvEtDay(now+24*3600000),nxt=lvEtDay(now+48*3600000),set=new Set([today,tom,nxt].filter(Boolean));\n  ((D&&D.games)||[]).forEach(g=>{\n    const t=g.start?Date.parse(g.start):NaN,d=!isNaN(t)?lvEtDay(t):(g.day||'');\n    if(!d)return;\n    if(lvHot(g,now)){set.add(d);return}\n    if(g.status!=='final'&&!isNaN(t)&&now-t>=0&&now-t<=7*86400000)set.add(d)\n  });\n  const pref=d=>d===today?0:d===tom?1:d===nxt?2:3;\n  return [...set].sort((a,b)=>pref(a)-pref(b)||(Date.parse(a)-Date.parse(today))-(Date.parse(b)-Date.parse(today))).slice(0,Math.max(LVC.maxDays,4)).sort();"
-  },
-  {
-   "tag": "NBA",
-   "why": "1v1 bet example with NBA teams",
-   "old": "placeholder=\"e.g. Kansas -4 beats Duke\"",
-   "new": "placeholder=\"e.g. Knicks -4 beats Celtics\""
-  },
-  {
-   "tag": "PAUL-m",
-   "why": "settled Copy heading for a wash also closes with 💦, matching 🎉 at both ends on a settled bet",
-   "old": "head=st==='push'?'💦 Bet #'+b.n+' · Wash':mark+' Bet #'+b.n+' · Settled'+win+' '+mark",
-   "new": "head=mark+' Bet #'+b.n+' · '+(st==='push'?'Wash':'Settled'+win)+' '+mark/*<PAUL-m>*/"
-  },
-  {
-   "tag": "PAUL-m",
-   "why": "settled pool Copy is '🎉 Pool #n · Settled 🎉' (open and cancelled pool copy stay as they are)",
-   "old": "return ['Pool #'+(b.n||'')+' · '+st,",
-   "new": "return [/*<PAUL-m>*/st==='Settled'?'🎉 Pool #'+(b.n||'')+' · Settled 🎉'/*</PAUL-m>*/:'Pool #'+(b.n||'')+' · '+st,"
-  },
-  {
-   "tag": "PAUL-m",
-   "why": "settling a pool starts the same settled-pool copy during the tap, like settling a 1v1 bet",
-   "old": "  /*<CREATOR-SETTLE>*/const me0=b27Who();if(b.backer!==me0){U.busy=false;U.msg=B27_ONLY;U.msgBad=true;render();return}/*</CREATOR-SETTLE>*/\n  try{const back=await b27Write(cur=>/*<CREATOR-SETTLE>*/{const y=cur.find(x=>x.id===id);",
-   "new": "  /*<CREATOR-SETTLE>*/const me0=b27Who();if(b.backer!==me0){U.busy=false;U.msg=B27_ONLY;U.msgBad=true;render();return}/*</CREATOR-SETTLE>*/\n  /*<PAUL-m>*/let copyP=null;try{const t=b27PoolClip(Object.assign({},b,{back:r.back}));if(t)copyP=b27CopyNow(t)}catch(e){}/*</PAUL-m>*/\n  try{const back=await b27Write(cur=>/*<CREATOR-SETTLE>*/{const y=cur.find(x=>x.id===id);"
-  },
-  {
-   "tag": "NBA",
-   "why": "pool intro: NBA example (the button label stays as STOOPIDS has it)",
-   "old": "  intro:'Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.',\n  terms:'Terms, in words (e.g. Kurmoji bets Ken 100K that Duke covers -4.5)',",
-   "new": "  intro:'Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.',\n  terms:'Terms, in words (e.g. Kurmoji bets Ken 100K that Knicks cover -4.5)',"
-  },
-  {
-   "tag": "PAUL-3",
-   "why": "pool save message is exactly 'Pool #n posted 💥'",
-   "old": "placed:'Built! Pool #{n} is unsettled until the payouts are entered. You can undo it for 5 minutes.', placedDone:'Built! Pool #{n} counts now. You can undo it for 5 minutes.'",
-   "new": "placed:'Pool #{n} posted 💥', placedDone:'Pool #{n} posted 💥'"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "shared/ui.js cache-buster: Hoops copy of 1.86.26 with its patches (sh59)",
-   "old": "<script src=\"shared/ui.js?v=1.86.26\"",
-   "new": "<script src=\"shared/ui.js?v=1.86.26.sh59\""
-  },
-  {
-   "tag": "PAUL-e",
-   "why": "Archive tab: load this league's past seasons (js/hoops-archive.js, from Paul's sheet) before the Hoops data layer picks them up",
-   "old": "<script src=\"js/hoops-stoopids.js\"></script>",
-   "new": "<script src=\"js/hoops-archive.js\"></script><script src=\"js/hoops-stoopids.js\"></script>"
-  },
-  {
-   "tag": "PAUL-e+NBA",
-   "why": "Archive rosters: the middle column is the sheet's Vegas predicted wins (Pts = actual wins, as the sheet scores it)",
-   "old": "<th>#</th><th>Team</th><th class=\"n\">Wins</th><th class=\"n\">Pts</th></tr>",
-   "new": "<th>#</th><th>Team</th><th class=\"n\">Vegas</th><th class=\"n\">Pts</th></tr>"
-  },
-  {
-   "tag": "PAUL-e+NBA",
-   "why": "Archive rosters: Vegas column shows the predicted wins",
-   "old": "<td class=\"n mut\">${t.wins==null?'':t.wins}</td>",
-   "new": "<td class=\"n mut\">${t.pred==null?'':t.pred}</td>"
-  },
-  {
-   "tag": "PAUL-e+NBA",
-   "why": "Archive all-time note: drop the NCAA 2019-20 cancelled-tournament line",
-   "old": "<div class=\"fine\">🦠 = 2019-20, when the NCAA tournament was cancelled. Listed as a title year, but not counted in the Titles total. A title is the top total in that season's sheet. Tied firsts would not be counted.</div>",
-   "new": "<div class=\"fine\">A title is the top total in that season's sheet. Tied firsts would not be counted.</div>"
-  },
-  {
-   "tag": "PAUL-h",
-   "why": "Rules scoring row: Regular-season win wording Paul approved",
-   "old": "Regular-season win (includes NBA Cup group play and Cup knockout games)",
-   "new": "Regular-season win (NBA Cup group and knockout games count too)"
-  },
-  {
-   "tag": "PAUL-h",
-   "why": "Rules: replace the What is automatic block (it listed playoff entry twice and also listed losses)",
-   "old": "${ADMIN?`<div class=\"card\"><b>What is automatic</b><ul class=\"it\">\n   <li><b>Playoff entry:</b> the official seeds 1–8 in each conference once the play-in is over.</li>\n</ul>\n   <b>Automatic</b>: wins, losses, playoff entry, playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ.<br>\n   <b>By hand</b>: any corrections or rulings from the commissioner.</div>`:`<div class=\"card\"><b>What is automatic</b><ul class=\"it\">\n   <li><b>Playoff entry:</b> the official seeds 1–8 in each conference once the play-in is over.</li>\n</ul>\n   <b>Automatic</b>: wins, losses, playoff entry, playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ.<br>\n   <b>By hand</b>: any corrections or rulings from the commissioner.</div>`}",
-   "new": "${ADMIN?`<div class=\"card\">Automatic (from ESPN): wins, playoff entry (seeds 1–8 in each conference after the play-in), playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ. By hand: corrections or rulings from the commissioner.</div>`:`<div class=\"card\">Automatic (from ESPN): wins, playoff entry (seeds 1–8 in each conference after the play-in), playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ. By hand: corrections or rulings from the commissioner.</div>`}"
-  },
-  {
-   "tag": "PAUL-h",
-   "why": "Rules house interpretation: Points stack wording Paul approved",
-   "old": "Every category stacks: a team that wins the title also has its playoff entry, each playoff win and its regular-season wins.",
-   "new": "Points stack: a champion also keeps its playoff entry, each playoff win and its regular-season wins."
-  },
-  {
-   "tag": "PAUL-h",
-   "why": "Rules house interpretation: postponed or canceled games wording Paul approved",
-   "old": "Postponed or canceled games give nothing.",
-   "new": "Postponed or canceled games score nothing unless they are played."
-  },
-  {
-   "tag": "BUG-1",
-   "why": "browser live ESPN poll: site.api.espn.com fails in Chromium with net::ERR_FAILED; site.web.api.espn.com serves the same JSON with Access-Control-Allow-Origin: * and works in the browser (curl can use either). STOOPIDS still uses site.api, so it has the same Chrome failure.",
-   "old": "https://site.api.espn.com/apis/site/v2/sports",
-   "new": "https://site.web.api.espn.com/apis/site/v2/sports",
-   "n": 4
-  },
-  {
-   "tag": "BUG-2",
-   "why": "do not fetch config.json (Hoops has no such file; STOOPIDS does, so their request succeeds). Bets use textdb, not a shared_bets ledger.",
-   "old": "  try{const r=await fetch('config.json',{cache:'no-store'});const c=await r.json();const sc=c.shared_bets;if(sc&&sc.enabled!==false&&sc.url)SH.cfg=sc}catch(e){}\n",
-   "new": "  /*<BUG-2>*/ /* Hoops has no config.json; bets use the league textdb keys, not a shared_bets ledger. */ /*</BUG-2>*/\n"
-  },
-  {
-   "tag": "BUG-4",
-   "why": "static h1 is a Hoops default (STOOPIDS HOOPS) so the STOOPIDS mark never flashes before the league name loads; BUG-9: on a league link the h1 paints the cached league name (or stays hidden until meta loads) so the default never flashes, and the fit leaves room for Share",
-   "old": "<h1 id=\"hoopsLg\">STOOP<span>IDS</span></h1>",
-   "new": "<h1 id=\"hoopsLg\">STOOPIDS <span>HOOPS</span></h1><script>/*<BUG-9> league title: paint this league's cached name (shoops.lname.<id>) before first paint; never flash the default when a league link has no cached name yet. Fit leaves room for the Share button. */window.hoopsTitle=function(name,show){var h=document.getElementById('hoopsLg');if(!h)return;var n=String(name||'').trim().toUpperCase().replace(/\\s+/g,' ');if(n){var i=n.lastIndexOf(' ');h.textContent='';if(i>0){h.appendChild(document.createTextNode(n.slice(0,i+1)));var sp=document.createElement('span');sp.textContent=n.slice(i+1);h.appendChild(sp)}else h.textContent=n;h.style.whiteSpace='nowrap';h.style.fontSize='';var fs=parseFloat(getComputedStyle(h).fontSize),k=0;while(h.clientWidth>0&&h.scrollWidth>h.clientWidth+1&&fs>14&&k++<40){fs-=1;h.style.setProperty('font-size',fs+'px','important')}}if(n||show)h.style.visibility=''};(function(){var h=document.getElementById('hoopsLg');try{var id=String(new URLSearchParams(location.search).get('l')||'').trim().replace(/[^A-Za-z0-9]/g,'').slice(0,40);if(!id)return;var c=localStorage.getItem('shoops.lname.'+id.toLowerCase());h.style.visibility='hidden';if(c)hoopsTitle(c)}catch(e){if(h)h.style.visibility=''}})();/*</BUG-9>*/</script>"
-  },
-  {
-   "tag": "HOOPS-DRAFTNAV",
-   "why": "Draft room item in the nav (phone: under More): call STOOPIDS' own draftNavLink() after the nav is rebuilt (STOOPIDS defines it but never calls it). DRAFT_URL is this league's Hoops draft room.",
-   "old": "  /*</NAV-ONE-ROW>*/\n  setTimeout(liveSync,0);",
-   "new": "  /*</NAV-ONE-ROW>*/\n  /*<HOOPS-DRAFTNAV>*/try{draftNavLink()}catch(_){}/*</HOOPS-DRAFTNAV>*/\n  setTimeout(liveSync,0);"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "stoopid-bet.js cache-buster: Hoops copy of v16 with its patches (sh52)",
-   "old": "<script src=\"stoopid-bet.js?v=16\"></script>",
-   "new": "<script src=\"stoopid-bet.js?v=16.sh52\"></script>"
-  },
-  {
-   "tag": "BUG-5",
-   "why": "ESPN has no NBA rankings feed (404 on every page load, a console error); the BPI ranks already come from D.ranks (S29D-RANKS fallback right after), so do not ask",
-   "old": "if(!j){const r=await fetch('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/rankings'",
-   "new": "if(!j&&false/*<BUG-5> no NBA rankings feed at ESPN; BPI from D.ranks </BUG-5>*/){const r=await fetch('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/rankings'"
-  },
-  {
-   "tag": "HOOPS-DRAFTNAV",
-   "why": "the Draft item lives in the phone More sheet only (under 700px, where shared/ui.js NAV-MORE moves it); in the wider one-row nav a 9th item would cut 'Standings' and 'All teams' at laptop widths",
-   "old": "nav a.nd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}",
-   "new": "nav a.nd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}\n/*<HOOPS-DRAFTNAV>*/@media (min-width:701px){nav#nav>a.nd{display:none!important}}/*</HOOPS-DRAFTNAV>*/"
-  },
-  {
-   "tag": "BUG-6",
-   "why": "lvEtDay was declared inside lvDays (NBA live-poll patch), so lvFromEvent (adds ESPN games missing from the baked schedule) threw ReferenceError and the whole live update was dropped: no live scores on the page whenever ESPN had a game not in the schedule. Declare it once at top level.",
-   "old": "function lvDays(now){\nfunction lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}\n",
-   "new": "/*<BUG-6>*/function lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}/*</BUG-6>*/\nfunction lvDays(now){\n"
-  },
-  {
-   "tag": "NBA",
-   "why": "NBA quarters in the page's fallback linescore cells (Q1-Q4, then OT)",
-   "old": "const n=Math.max(2,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=i=>i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT');",
-   "new": "const n=Math.max(4,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=i=>i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT');"
-  },
-  {
-   "tag": "NBA",
-   "why": "NBA quarters in the box-score header (Q1-Q4, then OT)",
-   "old": "hd=Array.from({length:n},(_,i)=>i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT'));",
-   "new": "hd=Array.from({length:n},(_,i)=>i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT'));"
-  },
-  {
-   "tag": "NBA-2H",
-   "why": "the Requests box gets the game's current period from the live ESPN linescore (one entry per period started), so the period-3 check above actually runs (nothing else sets g.period)",
-   "old": "period:g.period||null,label:qbNm",
-   "new": "period:g.period||(g._lv&&g._lv.ls?Math.max((g._lv.ls.a||[]).length,(g._lv.ls.h||[]).length):0)||null,label:qbNm"
-  },
-  {
-   "tag": "NBA-2H",
-   "why": "FINAL/OT only after more than 4 periods (STOOPIDS: more than 2 college halves); without this every live-polled NBA final read FINAL/OT",
-   "old": "n(lv&&lv.a),n(lv&&lv.h))>2}",
-   "new": "n(lv&&lv.a),n(lv&&lv.h))>4}"
-  },
-  {
-   "tag": "HOOPS-GFIT",
-   "why": "game cards with NBA Q1-Q4(+OT)+T columns (STOOPIDS has 1H/2H/T): tighter quarter columns (smaller quarter digits, the total stays full size) so team names keep their room; a name that still does not fit shows the team abbreviation instead of 'N…'. Phone and desktop: the 3-across desktop cards cut names too (e.g. 'C…', 'Golden St…'); if the abbreviation and record still overflow (overtime adds a 6th column), the 🏠 marker is dropped from that pill",
-   "old": "/*</HOOPS-CHIPS-1LINE>*/</style>",
-   "new": "/*</HOOPS-CHIPS-1LINE>*//*<HOOPS-GFIT>*/html body .gside .sc2 .hsg{grid-auto-columns:auto!important;column-gap:3px!important}html body .gside .sc2 .hsq{width:1.3em!important}html body .gside .sc2 .hsq>i{font-size:.8em!important}html body .gside .sc2 .hst{width:1.75em!important}html body .gside .chip.gab{column-gap:3px!important}html body .gside .chip.gab .cn{display:none!important}html body .gside .chip.gab .cab{display:inline!important;font-weight:800;letter-spacing:0}html body .gside .chip.gab2 .ghome{display:none!important}/*</HOOPS-GFIT>*/</style>"
-  },
-  {
-   "tag": "HOOPS-GFIT",
-   "why": "after each render (and on resize): a scored game row whose short team name is cut shows the abbreviation (the .cab span every chip already carries); still overflowing after that (overtime): drop the 🏠 marker on that pill (gab2)",
-   "old": "try{s25ClampCheck()}catch(e){}},120)})})();",
-   "new": "try{s25ClampCheck()}catch(e){}},120)})})();/*<HOOPS-GFIT>*/(function(){function gFit(){document.querySelectorAll('.gside .chip.gab').forEach(c=>c.classList.remove('gab','gab2'));document.querySelectorAll('.gside').forEach(r=>{if(!r.querySelector('.hsg'))return;const c=r.querySelector('.chip'),n=c&&c.querySelector('.cn');if(n&&c.querySelector('.cab')&&n.scrollWidth>n.clientWidth+1){c.classList.add('gab');if(c.scrollWidth>c.clientWidth+1&&c.querySelector('.ghome'))c.classList.add('gab2')}})}window.gFit=gFit;const r0=render;render=function(){const x=r0.apply(this,arguments);try{gFit()}catch(e){}return x};let t=null;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{try{gFit()}catch(e){}},120)})})();/*</HOOPS-GFIT>*/"
-  },
-  {
-   "tag": "PAUL-j",
-   "why": "Bets page: Hoops keeps Paul's title 'Ready For Me to Settle' for the first section. (sh45: STOOPIDS 3640a5c now limits 'Ready For Someone Else to Settle' to bets the viewer is in, so the old PAUL-j s24InBet filter is dropped.)",
-   "old": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready to settle <span class=\"note\">${mine.length}</span></h2>",
-   "new": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready For Me to Settle <span class=\"note\">${mine.length}</span></h2>"
-  },
-  {
-   "tag": "PAUL-j",
-   "why": "section title 'All Bets' (Paul's order and casing)",
-   "old": "<h2 class=\"b27-allh\">All bets (${rest.length}",
-   "new": "<h2 class=\"b27-allh\">All Bets (${rest.length}"
-  },
-  {
-   "tag": "PAUL-k",
-   "why": "Bets page: 'Saved.', 'Saving…', 'Placed! Bet #n…' and the other good-news status bars under the sub-tabs pop up as STOOPIDS' own toast (s24Toast, hides by itself) instead of a card above the sections. Errors, the copy-it-yourself fallback (U.clip) and the 'Undo all' card stay as they are.",
-   "old": "if(U.msg)h+=`<div class=\"card ${U.msgBad?'b27-bad':'b27-ok'}\" role=\"status\">",
-   "new": "/*<PAUL-k>*/if(U.msg&&!U.msgBad&&!U.clip&&!(U.undoG&&b27GroupUndoable(U.undoG).length>1)){const tm=U.msg;U.msg='';setTimeout(()=>s24Toast(tm),0)}/*</PAUL-k>*/\n  if(U.msg)h+=`<div class=\"card ${U.msgBad?'b27-bad':'b27-ok'}\" role=\"status\">"
-  },
-  {
-   "tag": "BUG-7",
-   "why": "Write It Up: a bet naming a game that already tipped says so (it used to say 'Name the game')",
-   "old": "else{if(!U.whenPick||U.wk==='game')return 'Name the game so this settles at the end of the game.';",
-   "new": "else{if(!U.whenPick||U.wk==='game'){try{const lg=!U.gid&&SHARED_UI.tipGame({games:D.games||[],text:U.text||'',now:Date.now(),live:true,today:S25.etDay(new Date()),dateFrom:S25.dateFrom,day:S25.etDay});if(lg&&Date.parse(lg.start)<=Date.now())return 'That game has already started.'}catch(e){}   /* BUG-7 */\n    return 'Name the game so this settles at the end of the game.'}"
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no NFL parsing when a bet is placed",
-   "old": "}catch(_){}}}else{const n=nflReading(text,r.start||at);if(n){try{rd=s25ValidExtra({rd:n},b27OwnerNames(),'open').rd||n}catch(e){rd=n}}}",
-   "new": "}catch(_){}}}"
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no #nfl view word",
-   "old": "|stoopid|nfl)$/i",
-   "new": "|stoopid)$/i"
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no #nfl view word",
-   "old": "else if(s==='nfl')OB_VIEW='nfl';",
-   "new": ""
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no nfl view slug",
-   "old": "if(OB_VIEW==='nfl')return 'nfl';",
-   "new": ""
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; obView: no nfl",
-   "old": "  else if(v==='nfl')OB_VIEW='nfl';\n",
-   "new": ""
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; desktop Bets row: Stoopid Bet back in NFL's place (sh53 order)",
-   "old": "${sg('nfl',OB_VIEW==='nfl','NFL','b27Ob_nfl')}",
-   "new": "${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet','b27Ob_sb')}"
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; mobile Bets row: Request · Write it Up · All Bets · Stoopid Bet (sh53 order, Tally gone per PR102)",
-   "old": "${sg('nfl',OB_VIEW==='nfl','NFL')}",
-   "new": "${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet')}"
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; no NFL view render (vNfl/ESPN NFL fetch unreachable)",
-   "old": "    if(OB_VIEW==='nfl')return obToggle()+vNfl()+b27Fine();\n",
-   "new": ""
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; remove nflReading (f25f12a form)",
-   "old": "function nflReading(text,when){let p=null;try{p=S25.parse(text,when||new Date().toISOString())}catch(e){}\n  if(p&&p.k&&p.k!=='manual'&&p.sp==='nfl')return p;\n  const t=String(text||'').replace(/\\s+/g,' ').trim(),m=/^(.*?)\\s+ML\\s+v\\s+(.*)$/i.exec(t);\n  if(!m||S25.sportOf(t)!=='nfl')return null;\n  let d='';try{const dt=S25.dateFrom(t,S25.etDay(when||new Date()));if(dt)d=dt.d}catch(e){}\n  if(!d){try{d=S25.etDay(when||new Date())}catch(e){}}\n  const a=m[1].trim(),b=m[2].replace(/,.*$/,'').trim();\n  return a&&b&&d?{k:'ml',ml:1,t:a,o:b,l:null,sp:'nfl',d}:null}\n",
-   "new": ""
-  },
-  {
-   "tag": "HOOPS-noNFL",
-   "why": "NFL sub-tab (STOOPIDS PR100/101) is STOOPIDS-only: Hoops keeps sh53's Stoopid Bet sub-tab; NFL code left unreachable; s25BetRd: no NFL parsing in bet details (f25f12a form)",
-   "old": "}}\n  if(!out||out.k==='manual'){const n=nflReading((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(n)out=n}if(!out)return",
-   "new": "}}if(!out)return"
-  },
-  {
-   "tag": "HOOPS-allStoops",
-   "why": "copy opponent fold (PR106 leagueCopy, used by stoopOppLabel / Request Anyone / 1 taker): 'All Stoops' when opponents = managers-1 at any league size, using the live roster (Hoops leagues vary; STOOPIDS defaults to 8 without config). 2..managers-2 stay 'N Stoops', 1 stays the name.",
-   "old": "function leagueCopy(){const L=window.LEAGUE||{},c=(L.site&&L.site.copy)||{};const n=(L.owners&&L.owners.length)||L.manager_count||8;return {one:c.manager||'Stoop',many:c.managers||'Stoops',all:c.all_managers||'All Stoops',others:Math.max(1,n-1),n:n}}",
-   "new": "function leagueCopy(){const L=window.LEAGUE||{},c=(L.site&&L.site.copy)||{};const live=(typeof stoopRoster==='function'&&stoopRoster().length)||0;const n=live||(L.owners&&L.owners.length)||L.manager_count||8;return {one:c.manager||'Stoop',many:c.managers||'Stoops',all:c.all_managers||'All Stoops',others:Math.max(1,n-1),n:n}}/*HOOPS-allStoops: live roster size, any league*/"
-  },
-  {
-   "tag": "HOOPS-recaps",
-   "why": "Recap tab: load this league's write-ups from js/hoops-recaps.js (Hoops-owned; refresh never touches it)",
-   "old": "<script src=\"js/hoops-archive.js\"></script>",
-   "new": "<script src=\"js/hoops-recaps.js\"></script><script src=\"js/hoops-archive.js\"></script>"
-  },
-  {
-   "tag": "HOOPS-recaps",
-   "why": "Recap tab: RECAPS comes from this league's entry in HOOPS_RECAPS (same shape as STOOPIDS, shared weeklySection renders it)",
-   "old": "const RECAPS=[];",
-   "new": "const RECAPS=((window.HOOPS_RECAPS||{})[String((window.HOOPS&&HOOPS.id)||'').toUpperCase()]||[]);"
-  },
-  {
-   "tag": "HOOPS-monthly",
-   "why": "Recap tab heading: Hoops recaps are monthly",
-   "old": "<h2>📰 Weekly write-ups</h2>",
-   "new": "<h2>📰 Monthly write-ups</h2>"
-  }
- ],
- "ui": [
-  {
-   "tag": "NBA",
-   "why": "tip example with NBA teams",
-   "old": "text:'Write it as you say it: \"Kansas -4 beats Duke\".'",
-   "new": "text:'Write it as you say it: \"Knicks -4 beats Celtics\".'"
-  },
-  {
-   "tag": "NBA",
-   "why": "request example with an NBA team",
-   "old": "placeholder=\"e.g. Virginia -3\"",
-   "new": "placeholder=\"e.g. Knicks -4\""
-  },
-  {
-   "tag": "PAUL-b",
-   "why": "copy text: teams on one line, then \"Nov 12, 2-1\" (just the date when odds are even), no \"at\"",
-   "old": "    function descLine(r){var t=sl(String(r.txt||r.lab||'').replace(/\\s+/g,' ').trim()),o=r.odds||[1,1];\n      if(+o[0]===+o[1])return t;\n      var od=o[0]+'-'+o[1];if(t.toLowerCase().indexOf(od.toLowerCase())>=0)return t;return (t?t+' ':'')+'at '+od}",
-   "new": "    function descLine(r){var t=sl(String(r.txt||r.lab||'').replace(/\\s+/g,' ').trim()),o=r.odds||[1,1];\n      var d=String(r.date||'').replace(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\\w*,?\\s+/,'').trim(),od=+o[0]===+o[1]?'':o[0]+'-'+o[1];if(d){var q=', '+String(r.date);if(t.slice(-q.length)===q)t=t.slice(0,-q.length).trim()}else{var dm=/,\\s+(?:(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\\w*,?\\s+)?((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w*\\s+\\d{1,2})$/.exec(t);if(dm){d=dm[1];t=t.slice(0,dm.index).trim()}}\n      if(od&&t.toLowerCase().indexOf(od.toLowerCase())>=0)od='';return [t,d&&od?d+', '+od:(d||od)].filter(Boolean).join('\\n')}"
-  },
-  {
-   "tag": "NBA",
-   "why": "NBA plays four quarters: game-card linescore columns read Q1-Q4 then OT (STOOPIDS shows 1H/2H for college halves)",
-   "old": "var n=Math.max(2,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=function(i){return i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT')};",
-   "new": "var n=Math.max(4,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=function(i){return i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT')};"
-  },
-  {
-   "tag": "NBA-2H",
-   "why": "NBA 2nd half starts at period 3 (after halftime), not period 2: a 2nd-half request counts as started only from Q3 (STOOPIDS: period 2 = college 2nd half)",
-   "old": "(g.period&&+g.period>=2)))return true;return now>=winStart(r,g)}",
-   "new": "(g.period&&+g.period>=3)))return true;return now>=winStart(r,g)}"
-  },
-  {
-   "tag": "NBA-2H",
-   "why": "same for the 2nd-half game list in the Request form: period 3+ is the 2nd half",
-   "old": "if(f.cov==='2h')return !(x.period&&+x.period>=2)&&now0<ws;",
-   "new": "if(f.cov==='2h')return !(x.period&&+x.period>=3)&&now0<ws;"
-  },
-  {
-   "tag": "NBA-2H",
-   "why": "time fallback for when the 2nd half starts: NBA Q3 tips about 85 min after the listed start (two 12-min quarters + 15-min halftime); STOOPIDS' 70 min is the college halftime",
-   "old": "var HALF_MS=70*60000;",
-   "new": "var HALF_MS=85*60000;"
-  },
-  {
-   "tag": "PAUL-j",
-   "why": "Bets page order Paul set: open requests split into 'Requested By A Stoopid' (from others) then 'Requested By Me', each with its count like Ready to settle (STOOPIDS: one 'Awaiting acceptance' list). Same request cards.",
-   "old": "return noteCard()+'<div class=\"rq-pin\" id=\"rqPinned\"><h2 class=\"rq-h\">Awaiting acceptance</h2><p class=\"note\">Nothing is agreed until someone accepts. Expired or filled requests leave this list.</p><div class=\"rq-grid\">'+L.map(function(r){return card(r,now)}).join('')+'</div></div>'}",
-   "new": "/*<PAUL-j>*/var me0=A.me(),Lo=L.filter(function(r){return r.by!==me0}),Lm=L.filter(function(r){return r.by===me0}),nt0=0;function sec(t,M){if(!M.length)return '';return '<h2 class=\"rq-h\">'+t+' <span class=\"note\">'+M.length+'</span></h2>'+(nt0++?'':'<p class=\"note\">Nothing is agreed until someone accepts. Expired or filled requests leave this list.</p>')+'<div class=\"rq-grid\">'+M.map(function(r){return card(r,now)}).join('')+'</div>'}return noteCard()+'<div class=\"rq-pin\" id=\"rqPinned\">'+sec('Requested By A Stoopid',Lo)+sec('Requested By Me',Lm)+'</div>'}/*</PAUL-j>*/"
-  },
-  {
-   "tag": "PAUL-k",
-   "why": "Bets page: a good-news status line (e.g. 'Request posted', 'Sending…') pops up as STOOPIDS' own toast (s24Toast, hides by itself) instead of a status bar card; errors and the copy-it-yourself fallback stay as cards",
-   "old": "function noteCard(){return S.msg?",
-   "new": "function noteCard(){/*<PAUL-k>*/if(S.msg&&!S.bad&&!S.fb&&typeof s24Toast==='function'){var tm=S.msg;S.msg='';setTimeout(function(){s24Toast(tm)},0)}/*</PAUL-k>*/return S.msg?"
-  },
-  {
-   "tag": "PAUL-k",
-   "why": "same for the status line above the Request form",
-   "old": "var h='';if(S.msg&&!S.f.gid)h+=",
-   "new": "var h='';/*<PAUL-k>*/if(S.msg&&!S.bad&&!S.fb&&typeof s24Toast==='function'){var tm=S.msg;S.msg='';setTimeout(function(){s24Toast(tm)},0)}/*</PAUL-k>*/if(S.msg&&!S.f.gid)h+="
-  },
-  {
-   "tag": "BUG-7",
-   "why": "tipGame: a bet that names an NBA team by full name, city, nickname or abbreviation finds its game (game sides only carry the city / ESPN code)",
-   "old": "  /* One upcoming game whose tipoff we can read from an attached game or from the bet text. A date span that matches several games is not one tipoff. */",
-   "new": "  /* BUG-7 (Hoops): NBA game sides carry one name only (the city on the page, the ESPN code in scores.json), so tipGame missed bets that name a team by nickname or code (\"Bulls\", \"Timberwolves\", \"T-Wolves\", \"CHI\"). Every NBA team answers to its full name, city, nickname, both abbreviations and common short names, from assets/teams.js. */\n  SHARED_UI.teamAliases=function(side){var T=window.TEAMS_DATA,id=side&&String(side.id||'');if(!T||!T.teams||!id)return [];var C=SHARED_UI._tal;if(!C){C=SHARED_UI._tal={};var X={'2':['Celts'],'3':['Pels','New Orleans Pels'],'5':['Cavs'],'6':['Mavs'],'9':['Dubs','Golden St','Golden St.'],'12':['Los Angeles Clippers','L.A. Clippers'],'13':['LA Lakers','L.A. Lakers'],'16':['Wolves','T-Wolves','Twolves','Timberwolves'],'18':['NY Knicks'],'20':['Sixers','Philly'],'22':['Blazers'],'23':['Sac Kings'],'25':['OKC Thunder'],'26':['UTAH'],'27':['WSH','Wiz'],'28':['Raps']};\n    T.teams.forEach(function(t){var k=String(t[0]),city=t[2];C[k]=[t[1],k==='13'?'':city,t[3],t[7]].concat(X[k]||[]).filter(Boolean)})}   /* 'Los Angeles' alone is left out: it is also the start of \"Los Angeles Clippers\" */\n    return C[id]||[]};\n  /* One upcoming game whose tipoff we can read from an attached game or from the bet text. A date span that matches several games is not one tipoff. */"
-  },
-  {
-   "tag": "BUG-7",
-   "why": "tipGame names(): add the Hoops team aliases",
-   "old": "function names(side){if(!side)return [];return [side.short,side.name,side.nickname,side.displayName,side.shortDisplayName].filter(Boolean)}",
-   "new": "function names(side){if(!side)return [];return [side.short,side.name,side.nickname,side.displayName,side.shortDisplayName].concat(SHARED_UI.teamAliases?SHARED_UI.teamAliases(side):[]).filter(Boolean)}   /* BUG-7 */"
-  },
-  {
-   "tag": "BUG-7",
-   "why": "tipGame {live:true}: also look at games that already tipped (not finals), so the form can say the game has started instead of 'Name the game'",
-   "old": "if(!st||st<=now||g.status==='final')continue;",
-   "new": "if(!st||(st<=now&&!o.live)||g.status==='final')continue;   /* BUG-7: o.live keeps started games */"
-  },
-  {
-   "tag": "BUG-7",
-   "why": "Request: a game that already tipped says 'That game has already started.' (2nd half: 'That half has already started.') and nothing posts. Two ways in: (1) typed words that name a started game; since STOOPIDS 1.84.0 (PR #72) unmatched words post as free text once expiry and settle are picked by hand, and STOOPIDS treats a started game as unmatched (it asks 'Pick when it expires.' and then posts it as free text); Hoops keeps the block even with a hand-picked expiry, unless settle is End Of Season or a date (a season / date bet that only mentions the teams). (2) a game picked from a card or Quick bet before tip and sent after it; STOOPIDS says 'Choose when it expires (up to a year).' there because the tipoff expiry is already past; Hoops checks the start first. (sh31: re-based on STOOPIDS 59c9dc1 / ui.js 1.85.0, whose \"Pick when it expires.\" line no longer checks expPick)",
-   "old": "if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';",
-   "new": "var lvG=!hasGame&&!f.gid?SHARED_UI.tipGame({games:games(),text:f.text,now:Date.now(),live:true,today:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay(new Date()):'',dateFrom:(typeof S25!=='undefined'&&S25.dateFrom)?S25.dateFrom:null,day:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay:null}):null,stG=hasGame?g:lvG&&!(f.whenPick&&(f.wk==='season'||f.wk==='date'))?lvG:null;if(!err&&stG&&started({cov:f.cov,gid:String(stG.id),start:stG.start},now))err='That '+(f.cov==='2h'?'half':'game')+' has already started.';   /* BUG-7 */\n        if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';"
-  },
-  {
-   "tag": "HOOPS-monthly",
-   "why": "Recap tab heading: Hoops recaps are monthly (shared weeklySection)",
-   "old": "<h2>📰 Weekly write-ups</h2>",
-   "new": "<h2>📰 Monthly write-ups</h2>"
-  },
-  {
-   "tag": "HOOPS-monthly",
-   "why": "Recap tab empty state: Hoops recaps are monthly (shared weeklySection)",
-   "old": "No weekly write-ups yet. The first one comes after opening week.",
-   "new": "No monthly write-ups yet. The first one comes after opening week."
-  }
- ],
- "sb": [
-  {
-   "tag": "HOOPS",
-   "n": 2,
-   "why": "used-idea list is per Hoops league on this device (shoops1.<league>.sb_used), like every other localStorage key",
-   "old": "'stoopids_sb_used'",
-   "new": "(HK+'sb_used')"
-  },
-  {
-   "tag": "NBA",
-   "why": "team rank = ESPN BPI Power Ranking (D.ranks ap, 1-30); the NBA has no NET",
-   "old": "const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(side.id)];if(r&&r.net!=null)hit=+r.net}",
-   "new": "const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(side.id)];if(r&&r.ap!=null)hit=+r.ap}"
-  },
-  {
-   "tag": "NBA",
-   "why": "team rank = ESPN BPI Power Ranking (D.ranks ap)",
-   "old": "function sbNetTid(tid){const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(tid)];return r&&r.net!=null?+r.net:null}",
-   "new": "function sbNetTid(tid){const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(tid)];return r&&r.ap!=null?+r.ap:null}"
-  },
-  {
-   "tag": "NBA",
-   "n": 14,
-   "why": "idea text, settle check and parser say BPI instead of NET",
-   "old": "NET",
-   "new": "BPI"
-  },
-  {
-   "tag": "NBA",
-   "why": "rank idea pill: BPI (NBA has no tournament seeds during the season)",
-   "old": "['seed','Seeds']",
-   "new": "['seed','BPI']"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "sbProve (console-only self-check, never shown) uses this league's first two managers instead of hardcoded STOOPIDS names",
-   "old": "function sbProve(){const a='Paul',b='Nasty',",
-   "new": "function sbProve(){const a=((D&&D.owners||[])[0]||{}).name||'',b=((D&&D.owners||[])[1]||{}).name||'',"
-  },
-  {
-   "tag": "HOOPS",
-   "why": "sbProve player check: league managers, no hardcoded names",
-   "old": "sbTextPlayer('Jim','Paul',p.name,",
-   "new": "sbTextPlayer(b,a,p.name,"
-  },
-  {
-   "tag": "NBA",
-   "why": "'leads at halftime' settles at the end of the 2nd quarter in the NBA (STOOPIDS reads the end of the 1st college half)",
-   "old": "if(per===1&&((p.clock||{}).displayValue==='0:00'||/end of 1st half/i.test(p.text||'')))",
-   "new": "if(per===2&&((p.clock||{}).displayValue==='0:00'||/end of (the )?2nd quarter/i.test(p.text||'')))"
-  }
- ],
- "css": []
+  "page": [
+    {
+      "tag": "BUG-8",
+      "why": "Bets pin: overflow-anchor:none was set on body only (it does not inherit), so the pinned #main scroller still let Chrome re-anchor mid-render and nudge the list on a background refresh; NO-JUMP (njPin) keeps the place instead",
+      "old": "body.hdr-away{overflow-anchor:none}",
+      "new": "body.hdr-away,body.hdr-away #main{overflow-anchor:none}/*BUG-8*/"
+    },
+    {
+      "tag": "BUG-8",
+      "why": "Bets pin: background re-renders (bets polls, live scores, data reload) keep the pinned list in place too. NO-JUMP only restored the page scroll, but while the Bets bars are pinned the list scrolls inside #main, so a refresh could nudge it (20px on mobile)",
+      "old": "let NJ_SELF=0;const njScroll=y=>{NJ_SELF=Date.now();window.scrollTo(0,Math.max(0,y))};",
+      "new": "let NJ_SELF=0;/*<BUG-8>*/const njPin=()=>{const m=document.getElementById('main');return m&&document.body.classList.contains('hdr-away')&&getComputedStyle(m).position==='fixed'?m:null};/*</BUG-8>*/const njScroll=y=>{NJ_SELF=Date.now();/*<BUG-8>*/const pm=njPin();if(pm){pm.scrollTop+=y-(window.scrollY||0);return}/*</BUG-8>*/window.scrollTo(0,Math.max(0,y))};"
+    },
+    {
+      "tag": "BUG-8",
+      "why": "Bets pin on mobile: the pinned Bets bar kept 8px bottom padding (6px unpinned), so it grew 2px and nudged the list at the pin",
+      "old": "background:var(--bg,#0e121b)!important;padding:4px 12px 8px!important}",
+      "new": "background:var(--bg,#0e121b)!important;padding:4px 12px 6px!important/*BUG-8: same height as the unpinned bar*/}"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "PWA: register the Hoops service worker (STOOPIDS unregisters)",
+      "old": "  if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});",
+      "new": "  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(reg){if(reg.waiting)reg.waiting.postMessage('skip');if(reg.installing)reg.installing.addEventListener('statechange',function(){if(this.state==='installed')this.postMessage('skip')})}).catch(function(){});/*<BUG-10> no reload when the worker takes control: it is network-first, so this page is already fresh, and the reload made every first visit and every new build load twice (loader, page, loader again) </BUG-10>*/}"
+    },
+    {
+      "tag": "NBA",
+      "why": "live ESPN NBA scores: add games missing from the baked schedule",
+      "old": "/* a batch of ESPN events -> overlay + stats */",
+      "new": "/* a batch of ESPN events -> overlay + stats */\nfunction lvOwners(tid){tid=String(tid||'');if(!tid||!D||!D.owners)return[];const o=D.owners.find(ow=>(ow.teams||[]).some(x=>String(x.tid)===tid));return o&&o.name?[o.name]:[]}\nfunction lvShortOf(id,fb){const t=(D&&D.teams&&D.teams[id])||{};return t.short||t.abbr||t.name||fb||''}\nfunction lvFromEvent(e){const ev=lvParse(e);if(!ev||!ev.home||!ev.away||!ev.home.id||!ev.away.id)return null;if(ev.status==='other')return null;\n  const raw=(e.competitions||[])[0]||{},comp=id=>(raw.competitors||[]).find(x=>String((x.team||{}).id)===String(id))||{};\n  const short=id=>{const tm=(comp(id).team||{});return lvShortOf(id,tm.abbreviation||tm.shortDisplayName||tm.location||'')};\n  const side=s=>{const ow=lvOwners(s.id);return{id:String(s.id),score:s.score,seed:s.seed||null,short:short(s.id),owners:ow,pool:!!ow.length,win:!!s.win}};\n  const note=(((raw.notes||[])[0])||{}).headline||'',stype=(e.season||{}).type;let kind='reg',round='';\n  if(stype===5||/play-?in/i.test(note)){kind='playin';round=note||'Play-In'}\n  else if(/NBA Cup/i.test(note)&&(/quarter|semi|champ/i.test(note))){kind='cup';round=/champ/i.test(note)?'Cup Championship':/semi/i.test(note)?'Cup Semifinals':'Cup Quarterfinals'}\n  else if(stype===3){kind='playoff';round=note.split(' - ').pop()||note}\n  const start=ev.start||e.date||null,day=start?lvEtDay(start):(e.date||'').slice(0,10);\n  const g={id:String(ev.id),day,start,status:ev.status,kind,round,neutral:!!raw.neutralSite,home:side(ev.home),away:side(ev.away),line:null,upset:null,src:'espn'};\n  g.h2h=!!(g.home.owners.length&&g.away.owners.length&&g.home.owners[0]!==g.away.owners[0]);\n  g.civil=!!(g.home.owners.length&&g.away.owners.length&&g.home.owners[0]===g.away.owners[0]);return g}\nfunction lvAdd(g){if(!D||!g)return false;D.games=D.games||[];if(D.games.some(x=>String(x.id)===String(g.id)))return false;D.games.push(g);\n  const row=(us,them,site)=>({id:g.id,day:g.day,start:g.start,status:g.status,kind:g.kind,round:g.round,site,opp:them.short,oppId:them.id,us:us.score,them:them.score,res:g.status==='final'&&us.score!=null&&them.score!=null&&us.score!==them.score?(us.score>them.score?'W':'L'):null,src:'espn'});\n  const addTG=(us,them,site)=>{const id=String(us.id);if(!D.team_games)D.team_games={};(D.team_games[id]=D.team_games[id]||[]).push(row(us,them,site))};\n  addTG(g.home,g.away,'H');addTG(g.away,g.home,'A');if(D.meta)D.meta.games_loaded=(D.games||[]).length;return true}"
+    },
+    {
+      "tag": "NBA",
+      "why": "live ESPN NBA scores: add missing games",
+      "old": "  (events||[]).forEach(e=>{const ev=lvParse(e);if(!ev)return;const g=lvFind(ev);if(!g)return;matched++;",
+      "new": "  (events||[]).forEach(e=>{const ev=lvParse(e);if(!ev)return;let g=lvFind(ev);\n    if(!g){const ng=lvFromEvent(e);if(ng&&lvAdd(ng)){g=ng;changed++}}\n    if(!g)return;matched++;"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "manager link keeps ?l=<league>",
+      "old": "/*<S29E-MGR>*/function s29eMgrUrl(){return location.origin+location.pathname.replace(/index\\.html$/,'')}   // plain site URL: origin+pathname only (never view=1, admin, key or any other param)",
+      "new": "/*<S29E-MGR>*/function s29eMgrUrl(){const base=location.origin+location.pathname.replace(/index\\.html$/,'');const l=hoopsLeagueId();return l?base+(base.indexOf('?')>=0?'&':'?')+'l='+encodeURIComponent(l):base}   // this league's page (?l=); never view=1, admin, key or token"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "public link keeps ?l=<league>",
+      "old": "function s12PublicUrl(){let u;try{u=new URL(location.href)}catch(e){return location.origin+location.pathname+'?view=1'}\n  u.search='';u.searchParams.set('view','1');if(!/^#[A-Za-z0-9_\\/-]*$/.test(u.hash))u.hash='';return u.origin+u.pathname+u.search+(u.hash||'')}",
+      "new": "function s12PublicUrl(){let u;try{u=new URL(location.href)}catch(e){const l=hoopsLeagueId();return location.origin+location.pathname+'?'+(l?'l='+encodeURIComponent(l)+'&':'')+'view=1'}\n  u.search='';const l=hoopsLeagueId();if(l)u.searchParams.set('l',l);u.searchParams.set('view','1');if(!/^#[A-Za-z0-9_\\/-]*$/.test(u.hash))u.hash='';return u.origin+u.pathname+u.search+(u.hash||'')}"
+    },
+    {
+      "tag": "NBA",
+      "why": "old form note: NBA example (the button label stays as STOOPIDS has it)",
+      "old": "   <div class=\"note\">Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.</div>\n   <textarea maxlength=\"140\" id=\"sb_text\" class=\"sb-ta\" placeholder=\"Terms, in words (e.g. Kurmoji bets Ken 100K that Duke covers -4.5)\">${esc(f.text||'')}</textarea>`;",
+      "new": "   <div class=\"note\">Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.</div>\n   <textarea maxlength=\"140\" id=\"sb_text\" class=\"sb-ta\" placeholder=\"Terms, in words (e.g. Kurmoji bets Ken 100K that Knicks cover -4.5)\">${esc(f.text||'')}</textarea>`;"
+    },
+    {
+      "tag": "NBA",
+      "why": "tip example with NBA teams",
+      "old": "const S27_TIPS={who:'Tap one or more managers. Several = one bet, one result.',text:'Write it as you say it: \"Kansas -4 beats Duke\".',amt:()=>'Minimum '+PULK.minAmt,/*<STEP12-TIPS>*/pterms:'Say what the pool is, e.g. “STOOPIDS season-long tournament pool”.',ppl:'You’re in automatically. Tap everyone else who’s in.',buy:()=>'Buy-in per person, minimum '+PULK.minAmt+'. The pot is buy-in × people in.',pay:'Amounts only; you pick who finished where when you settle it. They must add up to the pot. Optional: leave blank to fill in when it’s over.',/*</STEP12-TIPS>*/odds:'If you’re right, they owe amount × first ÷ second. Even = 1-1.',rqwho:'Tap one or more managers.',rqamt:()=>'Amount for each acceptance. Minimum '+PULK.minAmt+'.',rqodds:'Per acceptance: if you are right, they owe amount × first ÷ second. Even = 1-1. Nothing is posted until you send the request.',rqmany:'How many Stoops can accept. Each acceptance is its own bet. This does not pick a winner.',rqexp:'The invitation closes then. It does not settle the bet or pick a winner.',auto:'A clear game bet (team, spread or total, date) can be matched to an ESPN final. After the final, scores propose the result. You confirm it; nothing settles on its own.',manual:'Unclear bets: you enter the result yourself after the game.',when:'Sorting only. It does not settle the bet, pick a winner, or close a request.'};",
+      "new": "const S27_TIPS={who:'Tap one or more managers. Several = one bet, one result.',text:'Write it as you say it: \"Knicks -4 beats Celtics\".',amt:()=>'Minimum '+PULK.minAmt,/*<STEP12-TIPS>*/pterms:'Say what the pool is, e.g. “STOOPIDS season-long tournament pool”.',ppl:'You’re in automatically. Tap everyone else who’s in.',buy:()=>'Buy-in per person, minimum '+PULK.minAmt+'. The pot is buy-in × people in.',pay:'Amounts only; you pick who finished where when you settle it. They must add up to the pot. Optional: leave blank to fill in when it’s over.',/*</STEP12-TIPS>*/odds:'If you’re right, they owe amount × first ÷ second. Even = 1-1.',rqwho:'Tap one or more managers.',rqamt:()=>'Amount for each acceptance. Minimum '+PULK.minAmt+'.',rqodds:'Per acceptance: if you are right, they owe amount × first ÷ second. Even = 1-1. Nothing is posted until you send the request.',rqmany:'How many Stoops can accept. Each acceptance is its own bet. This does not pick a winner.',rqexp:'The invitation closes then. It does not settle the bet or pick a winner.',auto:'A clear game bet (team, spread or total, date) can be matched to an ESPN final. After the final, scores propose the result. You confirm it; nothing settles on its own.',manual:'Unclear bets: you enter the result yourself after the game.',when:'Sorting only. It does not settle the bet, pick a winner, or close a request.'};"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "view link keeps ?l=<league>",
+      "old": "function s29ViewUrl(h){h=String(h||'').replace(/[^A-Za-z0-9_\\/-]/g,'');return location.origin+location.pathname+'?view=1'+(h?'#'+h:'')}/*</S29B-SHARE>*/",
+      "new": "function s29ViewUrl(h){h=String(h||'').replace(/[^A-Za-z0-9_\\/-]/g,'');const q=new URLSearchParams();const l=hoopsLeagueId();if(l)q.set('l',l);q.set('view','1');return location.origin+location.pathname+'?'+q.toString()+(h?'#'+h:'')}/*</S29B-SHARE>*/"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "remember last league/tab for the Hoops home page (sh30: STOOPIDS 31f8d2d now saves the Bets sub-tab in the tab key; kept)",
+      "old": "function s24Put(push){try{s26wMan(s24HashOf(tab));const want=s24Url(s24RouteHash());try{sessionStorage.setItem((HK+'tab'),s24RouteHash())}catch(_){}if(location.pathname+location.search+location.hash===want)return;history[push?'pushState':'replaceState'](null,'',want)}catch(e){}}",
+      "new": "function s24Put(push){try{s26wMan(s24HashOf(tab));const want=s24Url(s24RouteHash());try{sessionStorage.setItem((HK+'tab'),s24RouteHash())}catch(_){}try{sessionStorage.setItem('shoops.launched','1')}catch(_){}try{const lid=hoopsLeagueId(),t=s24HashOf(tab);if(lid&&!DEMO&&/^[a-z]{3,12}$/.test(t))localStorage.setItem('shoops.lastsite',JSON.stringify({id:lid,t:t,at:Date.now()}));if(window.HOOPS&&HOOPS.saveLastSite)HOOPS.saveLastSite(t)}catch(_){}if(location.pathname+location.search+location.hash===want)return;history[push?'pushState':'replaceState'](null,'',want)}catch(e){}}"
+    },
+    {
+      "tag": "NBA",
+      "why": "paste example with NBA teams",
+      "old": "  let h=`<div class=\"card s29e-paste\" id=\"s29ePaste\"><label for=\"s29eIn\"><b>Paste a bet</b> <span class=\"note\">· e.g. “ken v paul 2-1 odds, duke +4 v Virginia”</span></label><textarea id=\"s29eIn\" class=\"sb-in b27-in s29e-in\" rows=\"2\" maxlength=\"300\" placeholder=\"Paste the WhatsApp line here\">${esc(U.pzTxt||'')}</textarea><div class=\"b27-act s29e-act\"><button type=\"button\" class=\"btn sec\" id=\"s29eRead\" onclick=\"s29eRead()\">Read it</button>${p?'<button type=\"button\" class=\"btn sec\" onclick=\"s29eClear()\">Clear</button>':''}</div>`;",
+      "new": "  let h=`<div class=\"card s29e-paste\" id=\"s29ePaste\"><label for=\"s29eIn\"><b>Paste a bet</b> <span class=\"note\">· e.g. “ken v paul 2-1 odds, knicks +4 v Celtics”</span></label><textarea id=\"s29eIn\" class=\"sb-in b27-in s29e-in\" rows=\"2\" maxlength=\"300\" placeholder=\"Paste the WhatsApp line here\">${esc(U.pzTxt||'')}</textarea><div class=\"b27-act s29e-act\"><button type=\"button\" class=\"btn sec\" id=\"s29eRead\" onclick=\"s29eRead()\">Read it</button>${p?'<button type=\"button\" class=\"btn sec\" onclick=\"s29eClear()\">Clear</button>':''}</div>`;"
+    },
+    {
+      "tag": "NBA",
+      "why": "live ESPN NBA scores: poll today/tomorrow/next day (ET) and recent unfinished games",
+      "old": "  const today=ETK.format(new Date(now)),hot=((D&&D.games)||[]).filter(g=>lvHot(g,now)),set=[...new Set(hot.map(g=>g.day).filter(Boolean))];\n  if(!set.length)return [today];\n  set.sort((a,b)=>Math.abs(Date.parse(a)-Date.parse(today))-Math.abs(Date.parse(b)-Date.parse(today)));\n  return set.slice(0,LVC.maxDays).sort();",
+      "new": "function lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}\n  const today=lvEtDay(now),tom=lvEtDay(now+24*3600000),nxt=lvEtDay(now+48*3600000),set=new Set([today,tom,nxt].filter(Boolean));\n  ((D&&D.games)||[]).forEach(g=>{\n    const t=g.start?Date.parse(g.start):NaN,d=!isNaN(t)?lvEtDay(t):(g.day||'');\n    if(!d)return;\n    if(lvHot(g,now)){set.add(d);return}\n    if(g.status!=='final'&&!isNaN(t)&&now-t>=0&&now-t<=7*86400000)set.add(d)\n  });\n  const pref=d=>d===today?0:d===tom?1:d===nxt?2:3;\n  return [...set].sort((a,b)=>pref(a)-pref(b)||(Date.parse(a)-Date.parse(today))-(Date.parse(b)-Date.parse(today))).slice(0,Math.max(LVC.maxDays,4)).sort();"
+    },
+    {
+      "tag": "NBA",
+      "why": "1v1 bet example with NBA teams",
+      "old": "placeholder=\"e.g. Kansas -4 beats Duke\"",
+      "new": "placeholder=\"e.g. Knicks -4 beats Celtics\""
+    },
+    {
+      "tag": "PAUL-m",
+      "why": "settled Copy heading for a wash also closes with 💦, matching 🎉 at both ends on a settled bet",
+      "old": "head=st==='push'?'💦 Bet #'+b.n+' · Wash':mark+' Bet #'+b.n+' · Settled'+win+' '+mark",
+      "new": "head=mark+' Bet #'+b.n+' · '+(st==='push'?'Wash':'Settled'+win)+' '+mark/*<PAUL-m>*/"
+    },
+    {
+      "tag": "PAUL-m",
+      "why": "settled pool Copy is '🎉 Pool #n · Settled 🎉' (open and cancelled pool copy stay as they are)",
+      "old": "return ['Pool #'+(b.n||'')+' · '+st,",
+      "new": "return [/*<PAUL-m>*/st==='Settled'?'🎉 Pool #'+(b.n||'')+' · Settled 🎉'/*</PAUL-m>*/:'Pool #'+(b.n||'')+' · '+st,"
+    },
+    {
+      "tag": "PAUL-m",
+      "why": "settling a pool starts the same settled-pool copy during the tap, like settling a 1v1 bet",
+      "old": "  /*<CREATOR-SETTLE>*/const me0=b27Who();if(b.backer!==me0){U.busy=false;U.msg=B27_ONLY;U.msgBad=true;render();return}/*</CREATOR-SETTLE>*/\n  try{const back=await b27Write(cur=>/*<CREATOR-SETTLE>*/{const y=cur.find(x=>x.id===id);",
+      "new": "  /*<CREATOR-SETTLE>*/const me0=b27Who();if(b.backer!==me0){U.busy=false;U.msg=B27_ONLY;U.msgBad=true;render();return}/*</CREATOR-SETTLE>*/\n  /*<PAUL-m>*/let copyP=null;try{const t=b27PoolClip(Object.assign({},b,{back:r.back}));if(t)copyP=b27CopyNow(t)}catch(e){}/*</PAUL-m>*/\n  try{const back=await b27Write(cur=>/*<CREATOR-SETTLE>*/{const y=cur.find(x=>x.id===id);"
+    },
+    {
+      "tag": "NBA",
+      "why": "pool intro: NBA example (the button label stays as STOOPIDS has it)",
+      "old": "  intro:'Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.',\n  terms:'Terms, in words (e.g. Kurmoji bets Ken 100K that Duke covers -4.5)',",
+      "new": "  intro:'Fill in the terms, hit \"Build\". Leave the result blank for an open bet; settle it later below.',\n  terms:'Terms, in words (e.g. Kurmoji bets Ken 100K that Knicks cover -4.5)',"
+    },
+    {
+      "tag": "PAUL-3",
+      "why": "pool save message is exactly 'Pool #n posted 💥'",
+      "old": "placed:'Built! Pool #{n} is unsettled until the payouts are entered. You can undo it for 5 minutes.', placedDone:'Built! Pool #{n} counts now. You can undo it for 5 minutes.'",
+      "new": "placed:'Pool #{n} posted 💥', placedDone:'Pool #{n} posted 💥'"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "shared/ui.js cache-buster: Hoops copy of 1.86.30 with its patches (sh60)",
+      "old": "<script src=\"shared/ui.js?v=1.86.30\"",
+      "new": "<script src=\"shared/ui.js?v=1.86.30.sh60\""
+    },
+    {
+      "tag": "PAUL-e",
+      "why": "Archive tab: load this league's past seasons (js/hoops-archive.js, from Paul's sheet) before the Hoops data layer picks them up",
+      "old": "<script src=\"js/hoops-stoopids.js\"></script>",
+      "new": "<script src=\"js/hoops-archive.js\"></script><script src=\"js/hoops-stoopids.js\"></script>"
+    },
+    {
+      "tag": "PAUL-e+NBA",
+      "why": "Archive rosters: the middle column is the sheet's Vegas predicted wins (Pts = actual wins, as the sheet scores it)",
+      "old": "<th>#</th><th>Team</th><th class=\"n\">Wins</th><th class=\"n\">Pts</th></tr>",
+      "new": "<th>#</th><th>Team</th><th class=\"n\">Vegas</th><th class=\"n\">Pts</th></tr>"
+    },
+    {
+      "tag": "PAUL-e+NBA",
+      "why": "Archive rosters: Vegas column shows the predicted wins",
+      "old": "<td class=\"n mut\">${t.wins==null?'':t.wins}</td>",
+      "new": "<td class=\"n mut\">${t.pred==null?'':t.pred}</td>"
+    },
+    {
+      "tag": "PAUL-e+NBA",
+      "why": "Archive all-time note: drop the NCAA 2019-20 cancelled-tournament line",
+      "old": "<div class=\"fine\">🦠 = 2019-20, when the NCAA tournament was cancelled. Listed as a title year, but not counted in the Titles total. A title is the top total in that season's sheet. Tied firsts would not be counted.</div>",
+      "new": "<div class=\"fine\">A title is the top total in that season's sheet. Tied firsts would not be counted.</div>"
+    },
+    {
+      "tag": "PAUL-h",
+      "why": "Rules scoring row: Regular-season win wording Paul approved",
+      "old": "Regular-season win (includes NBA Cup group play and Cup knockout games)",
+      "new": "Regular-season win (NBA Cup group and knockout games count too)"
+    },
+    {
+      "tag": "PAUL-h",
+      "why": "Rules: replace the What is automatic block (it listed playoff entry twice and also listed losses)",
+      "old": "${ADMIN?`<div class=\"card\"><b>What is automatic</b><ul class=\"it\">\n   <li><b>Playoff entry:</b> the official seeds 1–8 in each conference once the play-in is over.</li>\n</ul>\n   <b>Automatic</b>: wins, losses, playoff entry, playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ.<br>\n   <b>By hand</b>: any corrections or rulings from the commissioner.</div>`:`<div class=\"card\"><b>What is automatic</b><ul class=\"it\">\n   <li><b>Playoff entry:</b> the official seeds 1–8 in each conference once the play-in is over.</li>\n</ul>\n   <b>Automatic</b>: wins, losses, playoff entry, playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ.<br>\n   <b>By hand</b>: any corrections or rulings from the commissioner.</div>`}",
+      "new": "${ADMIN?`<div class=\"card\">Automatic (from ESPN): wins, playoff entry (seeds 1–8 in each conference after the play-in), playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ. By hand: corrections or rulings from the commissioner.</div>`:`<div class=\"card\">Automatic (from ESPN): wins, playoff entry (seeds 1–8 in each conference after the play-in), playoff wins, NBA champ, NBA Cup Final 4, Cup knockout wins, Cup champ. By hand: corrections or rulings from the commissioner.</div>`}"
+    },
+    {
+      "tag": "PAUL-h",
+      "why": "Rules house interpretation: Points stack wording Paul approved",
+      "old": "Every category stacks: a team that wins the title also has its playoff entry, each playoff win and its regular-season wins.",
+      "new": "Points stack: a champion also keeps its playoff entry, each playoff win and its regular-season wins."
+    },
+    {
+      "tag": "PAUL-h",
+      "why": "Rules house interpretation: postponed or canceled games wording Paul approved",
+      "old": "Postponed or canceled games give nothing.",
+      "new": "Postponed or canceled games score nothing unless they are played."
+    },
+    {
+      "tag": "BUG-1",
+      "why": "browser live ESPN poll: site.api.espn.com fails in Chromium with net::ERR_FAILED; site.web.api.espn.com serves the same JSON with Access-Control-Allow-Origin: * and works in the browser (curl can use either). STOOPIDS still uses site.api, so it has the same Chrome failure.",
+      "old": "https://site.api.espn.com/apis/site/v2/sports",
+      "new": "https://site.web.api.espn.com/apis/site/v2/sports",
+      "n": 4
+    },
+    {
+      "tag": "BUG-2",
+      "why": "do not fetch config.json (Hoops has no such file; STOOPIDS does, so their request succeeds). Bets use textdb, not a shared_bets ledger.",
+      "old": "  try{const r=await fetch('config.json',{cache:'no-store'});const c=await r.json();const sc=c.shared_bets;if(sc&&sc.enabled!==false&&sc.url)SH.cfg=sc}catch(e){}\n",
+      "new": "  /*<BUG-2>*/ /* Hoops has no config.json; bets use the league textdb keys, not a shared_bets ledger. */ /*</BUG-2>*/\n"
+    },
+    {
+      "tag": "BUG-4",
+      "why": "static h1 is a Hoops default (STOOPIDS HOOPS) so the STOOPIDS mark never flashes before the league name loads; BUG-9: on a league link the h1 paints the cached league name (or stays hidden until meta loads) so the default never flashes, and the fit leaves room for Share",
+      "old": "<h1 id=\"hoopsLg\">STOOP<span>IDS</span></h1>",
+      "new": "<h1 id=\"hoopsLg\">STOOPIDS <span>HOOPS</span></h1><script>/*<BUG-9> league title: paint this league's cached name (shoops.lname.<id>) before first paint; never flash the default when a league link has no cached name yet. Fit leaves room for the Share button. */window.hoopsTitle=function(name,show){var h=document.getElementById('hoopsLg');if(!h)return;var n=String(name||'').trim().toUpperCase().replace(/\\s+/g,' ');if(n){var i=n.lastIndexOf(' ');h.textContent='';if(i>0){h.appendChild(document.createTextNode(n.slice(0,i+1)));var sp=document.createElement('span');sp.textContent=n.slice(i+1);h.appendChild(sp)}else h.textContent=n;h.style.whiteSpace='nowrap';h.style.fontSize='';var fs=parseFloat(getComputedStyle(h).fontSize),k=0;while(h.clientWidth>0&&h.scrollWidth>h.clientWidth+1&&fs>14&&k++<40){fs-=1;h.style.setProperty('font-size',fs+'px','important')}}if(n||show)h.style.visibility=''};(function(){var h=document.getElementById('hoopsLg');try{var id=String(new URLSearchParams(location.search).get('l')||'').trim().replace(/[^A-Za-z0-9]/g,'').slice(0,40);if(!id)return;var c=localStorage.getItem('shoops.lname.'+id.toLowerCase());h.style.visibility='hidden';if(c)hoopsTitle(c)}catch(e){if(h)h.style.visibility=''}})();/*</BUG-9>*/</script>"
+    },
+    {
+      "tag": "HOOPS-DRAFTNAV",
+      "why": "Draft room item in the nav (phone: under More): call STOOPIDS' own draftNavLink() after the nav is rebuilt (STOOPIDS defines it but never calls it). DRAFT_URL is this league's Hoops draft room.",
+      "old": "  /*</NAV-ONE-ROW>*/\n  setTimeout(liveSync,0);",
+      "new": "  /*</NAV-ONE-ROW>*/\n  /*<HOOPS-DRAFTNAV>*/try{draftNavLink()}catch(_){}/*</HOOPS-DRAFTNAV>*/\n  setTimeout(liveSync,0);"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "stoopid-bet.js cache-buster: Hoops copy of v16 with its patches (sh52)",
+      "old": "<script src=\"stoopid-bet.js?v=16\"></script>",
+      "new": "<script src=\"stoopid-bet.js?v=16.sh52\"></script>"
+    },
+    {
+      "tag": "BUG-5",
+      "why": "ESPN has no NBA rankings feed (404 on every page load, a console error); the BPI ranks already come from D.ranks (S29D-RANKS fallback right after), so do not ask",
+      "old": "if(!j){const r=await fetch('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/rankings'",
+      "new": "if(!j&&false/*<BUG-5> no NBA rankings feed at ESPN; BPI from D.ranks </BUG-5>*/){const r=await fetch('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/rankings'"
+    },
+    {
+      "tag": "HOOPS-DRAFTNAV",
+      "why": "the Draft item lives in the phone More sheet only (under 700px, where shared/ui.js NAV-MORE moves it); in the wider one-row nav a 9th item would cut 'Standings' and 'All teams' at laptop widths",
+      "old": "nav a.nd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}",
+      "new": "nav a.nd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}\n/*<HOOPS-DRAFTNAV>*/@media (min-width:701px){nav#nav>a.nd{display:none!important}}/*</HOOPS-DRAFTNAV>*/"
+    },
+    {
+      "tag": "BUG-6",
+      "why": "lvEtDay was declared inside lvDays (NBA live-poll patch), so lvFromEvent (adds ESPN games missing from the baked schedule) threw ReferenceError and the whole live update was dropped: no live scores on the page whenever ESPN had a game not in the schedule. Declare it once at top level.",
+      "old": "function lvDays(now){\nfunction lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}\n",
+      "new": "/*<BUG-6>*/function lvEtDay(x){try{const d=x instanceof Date?x:new Date(x);return isNaN(d)? '':ETK.format(d)}catch(e){return ''}}/*</BUG-6>*/\nfunction lvDays(now){\n"
+    },
+    {
+      "tag": "NBA",
+      "why": "NBA quarters in the page's fallback linescore cells (Q1-Q4, then OT)",
+      "old": "const n=Math.max(2,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=i=>i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT');",
+      "new": "const n=Math.max(4,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=i=>i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT');"
+    },
+    {
+      "tag": "NBA",
+      "why": "NBA quarters in the box-score header (Q1-Q4, then OT)",
+      "old": "hd=Array.from({length:n},(_,i)=>i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT'));",
+      "new": "hd=Array.from({length:n},(_,i)=>i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT'));"
+    },
+    {
+      "tag": "NBA-2H",
+      "why": "the Requests box gets the game's current period from the live ESPN linescore (one entry per period started), so the period-3 check above actually runs (nothing else sets g.period)",
+      "old": "period:g.period||null,label:qbNm",
+      "new": "period:g.period||(g._lv&&g._lv.ls?Math.max((g._lv.ls.a||[]).length,(g._lv.ls.h||[]).length):0)||null,label:qbNm"
+    },
+    {
+      "tag": "NBA-2H",
+      "why": "FINAL/OT only after more than 4 periods (STOOPIDS: more than 2 college halves); without this every live-polled NBA final read FINAL/OT",
+      "old": "n(lv&&lv.a),n(lv&&lv.h))>2}",
+      "new": "n(lv&&lv.a),n(lv&&lv.h))>4}"
+    },
+    {
+      "tag": "HOOPS-GFIT",
+      "why": "game cards with NBA Q1-Q4(+OT)+T columns (STOOPIDS has 1H/2H/T): tighter quarter columns (smaller quarter digits, the total stays full size) so team names keep their room; a name that still does not fit shows the team abbreviation instead of 'N…'. Phone and desktop: the 3-across desktop cards cut names too (e.g. 'C…', 'Golden St…'); if the abbreviation and record still overflow (overtime adds a 6th column), the 🏠 marker is dropped from that pill",
+      "old": "/*</HOOPS-CHIPS-1LINE>*/</style>",
+      "new": "/*</HOOPS-CHIPS-1LINE>*//*<HOOPS-GFIT>*/html body .gside .sc2 .hsg{grid-auto-columns:auto!important;column-gap:3px!important}html body .gside .sc2 .hsq{width:1.3em!important}html body .gside .sc2 .hsq>i{font-size:.8em!important}html body .gside .sc2 .hst{width:1.75em!important}html body .gside .chip.gab{column-gap:3px!important}html body .gside .chip.gab .cn{display:none!important}html body .gside .chip.gab .cab{display:inline!important;font-weight:800;letter-spacing:0}html body .gside .chip.gab2 .ghome{display:none!important}/*</HOOPS-GFIT>*/</style>"
+    },
+    {
+      "tag": "HOOPS-GFIT",
+      "why": "after each render (and on resize): a scored game row whose short team name is cut shows the abbreviation (the .cab span every chip already carries); still overflowing after that (overtime): drop the 🏠 marker on that pill (gab2)",
+      "old": "try{s25ClampCheck()}catch(e){}},120)})})();",
+      "new": "try{s25ClampCheck()}catch(e){}},120)})})();/*<HOOPS-GFIT>*/(function(){function gFit(){document.querySelectorAll('.gside .chip.gab').forEach(c=>c.classList.remove('gab','gab2'));document.querySelectorAll('.gside').forEach(r=>{if(!r.querySelector('.hsg'))return;const c=r.querySelector('.chip'),n=c&&c.querySelector('.cn');if(n&&c.querySelector('.cab')&&n.scrollWidth>n.clientWidth+1){c.classList.add('gab');if(c.scrollWidth>c.clientWidth+1&&c.querySelector('.ghome'))c.classList.add('gab2')}})}window.gFit=gFit;const r0=render;render=function(){const x=r0.apply(this,arguments);try{gFit()}catch(e){}return x};let t=null;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{try{gFit()}catch(e){}},120)})})();/*</HOOPS-GFIT>*/"
+    },
+    {
+      "tag": "PAUL-j",
+      "why": "Bets page: Hoops keeps Paul's title 'Ready For Me to Settle' for the first section. (sh45: STOOPIDS 3640a5c now limits 'Ready For Someone Else to Settle' to bets the viewer is in, so the old PAUL-j s24InBet filter is dropped.)",
+      "old": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready to settle <span class=\"note\">${mine.length}</span></h2>",
+      "new": "const ready=b27SortSoon(FL.filter(b27Ready)),mine=ready.filter(b=>b27CanSettle(b,me)),other=ready.filter(b=>b27InBet(b,me)&&!b27CanSettle(b,me)),ids=new Set(mine.concat(other).map(b=>b.id)),rest=FL.filter(b=>!ids.has(b.id));\n  if(mine.length)h+=`<section id=\"b27Ready\"><h2>Ready For Me to Settle <span class=\"note\">${mine.length}</span></h2>"
+    },
+    {
+      "tag": "PAUL-j",
+      "why": "section title 'All Bets' (Paul's order and casing)",
+      "old": "<h2 class=\"b27-allh\">All bets (${rest.length}",
+      "new": "<h2 class=\"b27-allh\">All Bets (${rest.length}"
+    },
+    {
+      "tag": "PAUL-k",
+      "why": "Bets page: 'Saved.', 'Saving…', 'Placed! Bet #n…' and the other good-news status bars under the sub-tabs pop up as STOOPIDS' own toast (s24Toast, hides by itself) instead of a card above the sections. Errors, the copy-it-yourself fallback (U.clip) and the 'Undo all' card stay as they are.",
+      "old": "if(U.msg)h+=`<div class=\"card ${U.msgBad?'b27-bad':'b27-ok'}\" role=\"status\">",
+      "new": "/*<PAUL-k>*/if(U.msg&&!U.msgBad&&!U.clip&&!(U.undoG&&b27GroupUndoable(U.undoG).length>1)){const tm=U.msg;U.msg='';setTimeout(()=>s24Toast(tm),0)}/*</PAUL-k>*/\n  if(U.msg)h+=`<div class=\"card ${U.msgBad?'b27-bad':'b27-ok'}\" role=\"status\">"
+    },
+    {
+      "tag": "BUG-7",
+      "why": "Write It Up: a bet naming a game that already tipped says so (it used to say 'Name the game')",
+      "old": "else{if(!U.whenPick||U.wk==='game')return 'Name the game so this settles at the end of the game.';",
+      "new": "else{if(!U.whenPick||U.wk==='game'){try{const lg=!U.gid&&SHARED_UI.tipGame({games:D.games||[],text:U.text||'',now:Date.now(),live:true,today:S25.etDay(new Date()),dateFrom:S25.dateFrom,day:S25.etDay});if(lg&&Date.parse(lg.start)<=Date.now())return 'That game has already started.'}catch(e){}   /* BUG-7 */\n    return 'Name the game so this settles at the end of the game.'}"
+    },
+    {
+      "tag": "HOOPS-allStoops",
+      "why": "copy opponent fold (PR106 leagueCopy, used by stoopOppLabel / Request Anyone / 1 taker): 'All Stoops' when opponents = managers-1 at any league size, using the live roster (Hoops leagues vary; STOOPIDS defaults to 8 without config). 2..managers-2 stay 'N Stoops', 1 stays the name.",
+      "old": "function leagueCopy(){const L=window.LEAGUE||{},c=(L.site&&L.site.copy)||{};const n=(L.owners&&L.owners.length)||L.manager_count||8;return {one:c.manager||'Stoop',many:c.managers||'Stoops',all:c.all_managers||'All Stoops',others:Math.max(1,n-1),n:n}}",
+      "new": "function leagueCopy(){const L=window.LEAGUE||{},c=(L.site&&L.site.copy)||{};const live=(typeof stoopRoster==='function'&&stoopRoster().length)||0;const n=live||(L.owners&&L.owners.length)||L.manager_count||8;return {one:c.manager||'Stoop',many:c.managers||'Stoops',all:c.all_managers||'All Stoops',others:Math.max(1,n-1),n:n}}/*HOOPS-allStoops: live roster size, any league*/"
+    },
+    {
+      "tag": "HOOPS-recaps",
+      "why": "Recap tab: load this league's write-ups from js/hoops-recaps.js (Hoops-owned; refresh never touches it)",
+      "old": "<script src=\"js/hoops-archive.js\"></script>",
+      "new": "<script src=\"js/hoops-recaps.js\"></script><script src=\"js/hoops-archive.js\"></script>"
+    },
+    {
+      "tag": "HOOPS-recaps",
+      "why": "Recap tab: RECAPS comes from this league's entry in HOOPS_RECAPS (same shape as STOOPIDS, shared weeklySection renders it)",
+      "old": "const RECAPS=[];",
+      "new": "const RECAPS=((window.HOOPS_RECAPS||{})[String((window.HOOPS&&HOOPS.id)||'').toUpperCase()]||[]);"
+    },
+    {
+      "tag": "HOOPS-monthly",
+      "why": "Recap tab heading: Hoops recaps are monthly",
+      "old": "<h2>📰 Weekly write-ups</h2>",
+      "new": "<h2>📰 Monthly write-ups</h2>"
+    },
+    {
+      "tag": "HOOPS-abbr",
+      "why": "live/final game cards: if a team has no official short name on file, show ESPN's 3-letter code instead of the full name",
+      "old": "opt.cn?'<span class=\"cn'+(/\\s/.test(t.short||t.name||tid)?'':' one')+'\">'+esc(t.short||t.name||tid)+'</span>'+/*<SYNC1>*/'<span class=\"cab\">'+esc(String(t.abbr||t.short||'').toUpperCase().slice(0,4))+'</span>'/*</SYNC1>*/:/*</RANK-CHIPS>*/esc(t.short||t.name||tid)",
+      "new": "opt.cn?'<span class=\"cn'+(/\\s/.test(t.short||t.abbr||t.name||tid)?'':' one')+'\">'+esc(t.short||t.abbr||t.name||tid)+'</span>'+/*<SYNC1>*/'<span class=\"cab\">'+esc(String(t.abbr||t.short||'').toUpperCase().slice(0,4))+'</span>'/*</SYNC1>*/:/*</RANK-CHIPS>*/esc(t.short||t.abbr||t.name||tid)"
+    },
+    {
+      "tag": "HOOPS-postedET",
+      "why": "pool header and copy 'Posted' date uses the US Eastern (ET) date, not the viewer's local date (dates only, no weekday)",
+      "old": "const b27Day=ms=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(ms));",
+      "new": "const b27Day=ms=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(ms));"
+    },
+    {
+      "tag": "HOOPS-postedET",
+      "why": "pool clipboard 'Posted' date uses the US Eastern (ET) date, not the viewer's local date",
+      "old": "function b27PoolPostedDay(ms){const d=new Date(ms);if(!ms||isNaN(d))return '';const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];return mo+' '+d.getDate()}",
+      "new": "function b27PoolPostedDay(ms){const d=new Date(ms);if(!ms||isNaN(d))return '';return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}).format(d)}"
+    },
+    {
+      "tag": "HOOPS-postedET",
+      "why": "pool card 'Posted by' line uses the US Eastern (ET) date and time, not the viewer's local date",
+      "old": "w=new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})",
+      "new": "w=new Date(t).toLocaleString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})"
+    },
+    {
+      "tag": "HOOPS-postedET",
+      "why": "bet-card Placed/Settled (s25dWhen) uses the US Eastern (ET) date and time, not the viewer's local date; game-card times stay local",
+      "old": "function s25dWhen(iso,now){const d=new Date(iso);if(!iso||isNaN(d))return '';now=now||new Date();\n  const o={month:'short',day:'numeric'};if(d.getFullYear()!==now.getFullYear())o.year='numeric';\n  return new Intl.DateTimeFormat('en-US',o).format(d)+', '+S25.localTime(d)}",
+      "new": "function s25dWhen(iso,now){const d=new Date(iso);if(!iso||isNaN(d))return '';now=now||new Date();\n  const o={month:'short',day:'numeric',timeZone:'America/New_York'};const ey=s=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric'}).format(s);if(ey(d)!==ey(now))o.year='numeric';\n  return new Intl.DateTimeFormat('en-US',o).format(d)+', '+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(d)}"
+    },
+    {
+      "tag": "HOOPS-abbr",
+      "why": "live/final game cards: do not copy a leftover long name onto a team that has no official short but does have ESPN's 3-letter code",
+      "old": "const t=D.teams[tid]||{};if(!t.short&&opt.name)t.short=opt.name;",
+      "new": "const t=D.teams[tid]||{};if(!t.short&&!t.abbr&&opt.name)t.short=opt.name;"
+    },
+    {
+      "tag": "HOOPS-abbr",
+      "why": "HOOPS-abbr FINAL score header (fallback renderer): use ESPN's 3-letter code when the game-side short is missing",
+      "old": "sc=s=>`${esc(s.short||s.name||'')} ${s.score!=null?s.score:''}`",
+      "new": "sc=s=>`${esc(s.short||(D.teams[s.id]||{}).abbr||s.name||'')} ${s.score!=null?s.score:''}`"
+    },
+    {
+      "tag": "HOOPS-abbr",
+      "why": "HOOPS-abbr FINAL score header (SHARED_UI.finalCard): use ESPN's 3-letter code when the game-side short is missing",
+      "old": "away:{name:g.away.short||g.away.name||'',score:g.away.score,win:g.away.win},home:{name:g.home.short||g.home.name||'',score:g.home.score,win:g.home.win}",
+      "new": "away:{name:g.away.short||(D.teams[g.away.id]||{}).abbr||g.away.name||'',score:g.away.score,win:g.away.win},home:{name:g.home.short||(D.teams[g.home.id]||{}).abbr||g.home.name||'',score:g.home.score,win:g.home.win}"
+    }
+  ],
+  "ui": [
+    {
+      "tag": "NBA",
+      "why": "tip example with NBA teams",
+      "old": "text:'Write it as you say it: \"Kansas -4 beats Duke\".'",
+      "new": "text:'Write it as you say it: \"Knicks -4 beats Celtics\".'"
+    },
+    {
+      "tag": "NBA",
+      "why": "request example with an NBA team",
+      "old": "placeholder=\"e.g. Virginia -3\"",
+      "new": "placeholder=\"e.g. Knicks -4\""
+    },
+    {
+      "tag": "PAUL-b",
+      "why": "copy text: teams on one line, then \"Nov 12, 2-1\" (just the date when odds are even), no \"at\"",
+      "old": "    function descLine(r){var t=sl(String(r.txt||r.lab||'').replace(/\\s+/g,' ').trim()),o=r.odds||[1,1];\n      if(+o[0]===+o[1])return t;\n      var od=o[0]+'-'+o[1];if(t.toLowerCase().indexOf(od.toLowerCase())>=0)return t;return (t?t+' ':'')+'at '+od}",
+      "new": "    function descLine(r){var t=sl(String(r.txt||r.lab||'').replace(/\\s+/g,' ').trim()),o=r.odds||[1,1];\n      var d=String(r.date||'').replace(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\\w*,?\\s+/,'').trim(),od=+o[0]===+o[1]?'':o[0]+'-'+o[1];if(d){var q=', '+String(r.date);if(t.slice(-q.length)===q)t=t.slice(0,-q.length).trim()}else{var dm=/,\\s+(?:(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\\w*,?\\s+)?((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w*\\s+\\d{1,2})$/.exec(t);if(dm){d=dm[1];t=t.slice(0,dm.index).trim()}}\n      if(od&&t.toLowerCase().indexOf(od.toLowerCase())>=0)od='';return [t,d&&od?d+', '+od:(d||od)].filter(Boolean).join('\\n')}"
+    },
+    {
+      "tag": "NBA",
+      "why": "NBA plays four quarters: game-card linescore columns read Q1-Q4 then OT (STOOPIDS shows 1H/2H for college halves)",
+      "old": "var n=Math.max(2,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=function(i){return i<2?(i+1)+'H':(n>3?'OT'+(i-1):'OT')};",
+      "new": "var n=Math.max(4,(A||[]).length,(H||[]).length),me=(s===g.away?A:H)||[],lab=function(i){return i<4?'Q'+(i+1):(n>5?'OT'+(i-3):'OT')};"
+    },
+    {
+      "tag": "NBA-2H",
+      "why": "NBA 2nd half starts at period 3 (after halftime), not period 2: a 2nd-half request counts as started only from Q3 (STOOPIDS: period 2 = college 2nd half)",
+      "old": "(g.period&&+g.period>=2)))return true;return now>=winStart(r,g)}",
+      "new": "(g.period&&+g.period>=3)))return true;return now>=winStart(r,g)}"
+    },
+    {
+      "tag": "NBA-2H",
+      "why": "same for the 2nd-half game list in the Request form: period 3+ is the 2nd half",
+      "old": "if(f.cov==='2h')return !(x.period&&+x.period>=2)&&now0<ws;",
+      "new": "if(f.cov==='2h')return !(x.period&&+x.period>=3)&&now0<ws;"
+    },
+    {
+      "tag": "NBA-2H",
+      "why": "time fallback for when the 2nd half starts: NBA Q3 tips about 85 min after the listed start (two 12-min quarters + 15-min halftime); STOOPIDS' 70 min is the college halftime",
+      "old": "var HALF_MS=70*60000;",
+      "new": "var HALF_MS=85*60000;"
+    },
+    {
+      "tag": "PAUL-j",
+      "why": "Bets page order Paul set: open requests split into 'Requested By A Stoopid' (from others) then 'Requested By Me', each with its count like Ready to settle (STOOPIDS: one 'Awaiting acceptance' list). Same request cards.",
+      "old": "return noteCard()+'<div class=\"rq-pin\" id=\"rqPinned\"><h2 class=\"rq-h\">Awaiting acceptance</h2><p class=\"note\">Nothing is agreed until someone accepts. Expired or filled requests leave this list.</p><div class=\"rq-grid\">'+L.map(function(r){return card(r,now)}).join('')+'</div></div>'}",
+      "new": "/*<PAUL-j>*/var me0=A.me(),Lo=L.filter(function(r){return r.by!==me0}),Lm=L.filter(function(r){return r.by===me0}),nt0=0;function sec(t,M){if(!M.length)return '';return '<h2 class=\"rq-h\">'+t+' <span class=\"note\">'+M.length+'</span></h2>'+(nt0++?'':'<p class=\"note\">Nothing is agreed until someone accepts. Expired or filled requests leave this list.</p>')+'<div class=\"rq-grid\">'+M.map(function(r){return card(r,now)}).join('')+'</div>'}return noteCard()+'<div class=\"rq-pin\" id=\"rqPinned\">'+sec('Requested By A Stoopid',Lo)+sec('Requested By Me',Lm)+'</div>'}/*</PAUL-j>*/"
+    },
+    {
+      "tag": "PAUL-k",
+      "why": "Bets page: a good-news status line (e.g. 'Request posted', 'Sending…') pops up as STOOPIDS' own toast (s24Toast, hides by itself) instead of a status bar card; errors and the copy-it-yourself fallback stay as cards",
+      "old": "function noteCard(){return S.msg?",
+      "new": "function noteCard(){/*<PAUL-k>*/if(S.msg&&!S.bad&&!S.fb&&typeof s24Toast==='function'){var tm=S.msg;S.msg='';setTimeout(function(){s24Toast(tm)},0)}/*</PAUL-k>*/return S.msg?"
+    },
+    {
+      "tag": "PAUL-k",
+      "why": "same for the status line above the Request form",
+      "old": "var h='';if(S.msg&&!S.f.gid)h+=",
+      "new": "var h='';/*<PAUL-k>*/if(S.msg&&!S.bad&&!S.fb&&typeof s24Toast==='function'){var tm=S.msg;S.msg='';setTimeout(function(){s24Toast(tm)},0)}/*</PAUL-k>*/if(S.msg&&!S.f.gid)h+="
+    },
+    {
+      "tag": "BUG-7",
+      "why": "tipGame: a bet that names an NBA team by full name, city, nickname or abbreviation finds its game (game sides only carry the city / ESPN code)",
+      "old": "  /* One upcoming game whose tipoff we can read from an attached game or from the bet text. A date span that matches several games is not one tipoff. */",
+      "new": "  /* BUG-7 (Hoops): NBA game sides carry one name only (the city on the page, the ESPN code in scores.json), so tipGame missed bets that name a team by nickname or code (\"Bulls\", \"Timberwolves\", \"T-Wolves\", \"CHI\"). Every NBA team answers to its full name, city, nickname, both abbreviations and common short names, from assets/teams.js. */\n  SHARED_UI.teamAliases=function(side){var T=window.TEAMS_DATA,id=side&&String(side.id||'');if(!T||!T.teams||!id)return [];var C=SHARED_UI._tal;if(!C){C=SHARED_UI._tal={};var X={'2':['Celts'],'3':['Pels','New Orleans Pels'],'5':['Cavs'],'6':['Mavs'],'9':['Dubs','Golden St','Golden St.'],'12':['Los Angeles Clippers','L.A. Clippers'],'13':['LA Lakers','L.A. Lakers'],'16':['Wolves','T-Wolves','Twolves','Timberwolves'],'18':['NY Knicks'],'20':['Sixers','Philly'],'22':['Blazers'],'23':['Sac Kings'],'25':['OKC Thunder'],'26':['UTAH'],'27':['WSH','Wiz'],'28':['Raps']};\n    T.teams.forEach(function(t){var k=String(t[0]),city=t[2];C[k]=[t[1],k==='13'?'':city,t[3],t[7]].concat(X[k]||[]).filter(Boolean)})}   /* 'Los Angeles' alone is left out: it is also the start of \"Los Angeles Clippers\" */\n    return C[id]||[]};\n  /* One upcoming game whose tipoff we can read from an attached game or from the bet text. A date span that matches several games is not one tipoff. */"
+    },
+    {
+      "tag": "BUG-7",
+      "why": "tipGame names(): add the Hoops team aliases",
+      "old": "function names(side){if(!side)return [];return [side.short,side.name,side.nickname,side.displayName,side.shortDisplayName].filter(Boolean)}",
+      "new": "function names(side){if(!side)return [];return [side.short,side.name,side.nickname,side.displayName,side.shortDisplayName].concat(SHARED_UI.teamAliases?SHARED_UI.teamAliases(side):[]).filter(Boolean)}   /* BUG-7 */"
+    },
+    {
+      "tag": "BUG-7",
+      "why": "tipGame {live:true}: also look at games that already tipped (not finals), so the form can say the game has started instead of 'Name the game'",
+      "old": "if(!st||st<=now||g.status==='final')continue;",
+      "new": "if(!st||(st<=now&&!o.live)||g.status==='final')continue;   /* BUG-7: o.live keeps started games */"
+    },
+    {
+      "tag": "BUG-7",
+      "why": "Request: a game that already tipped says 'That game has already started.' (2nd half: 'That half has already started.') and nothing posts. Two ways in: (1) typed words that name a started game; since STOOPIDS 1.84.0 (PR #72) unmatched words post as free text once expiry and settle are picked by hand, and STOOPIDS treats a started game as unmatched (it asks 'Pick when it expires.' and then posts it as free text); Hoops keeps the block even with a hand-picked expiry, unless settle is End Of Season or a date (a season / date bet that only mentions the teams). (2) a game picked from a card or Quick bet before tip and sent after it; STOOPIDS says 'Choose when it expires (up to a year).' there because the tipoff expiry is already past; Hoops checks the start first. (sh31: re-based on STOOPIDS 59c9dc1 / ui.js 1.85.0, whose \"Pick when it expires.\" line no longer checks expPick)",
+      "old": "if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';",
+      "new": "var lvG=!hasGame&&!f.gid?SHARED_UI.tipGame({games:games(),text:f.text,now:Date.now(),live:true,today:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay(new Date()):'',dateFrom:(typeof S25!=='undefined'&&S25.dateFrom)?S25.dateFrom:null,day:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay:null}):null,stG=hasGame?g:lvG&&!(f.whenPick&&(f.wk==='season'||f.wk==='date'))?lvG:null;if(!err&&stG&&started({cov:f.cov,gid:String(stG.id),start:stG.start},now))err='That '+(f.cov==='2h'?'half':'game')+' has already started.';   /* BUG-7 */\n        if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';"
+    },
+    {
+      "tag": "HOOPS-monthly",
+      "why": "Recap tab heading: Hoops recaps are monthly (shared weeklySection)",
+      "old": "<h2>📰 Weekly write-ups</h2>",
+      "new": "<h2>📰 Monthly write-ups</h2>"
+    },
+    {
+      "tag": "HOOPS-monthly",
+      "why": "Recap tab empty state: Hoops recaps are monthly (shared weeklySection)",
+      "old": "No weekly write-ups yet. The first one comes after opening week.",
+      "new": "No monthly write-ups yet. The first one comes after opening week."
+    }
+  ],
+  "sb": [
+    {
+      "tag": "HOOPS",
+      "n": 2,
+      "why": "used-idea list is per Hoops league on this device (shoops1.<league>.sb_used), like every other localStorage key",
+      "old": "'stoopids_sb_used'",
+      "new": "(HK+'sb_used')"
+    },
+    {
+      "tag": "NBA",
+      "why": "team rank = ESPN BPI Power Ranking (D.ranks ap, 1-30); the NBA has no NET",
+      "old": "const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(side.id)];if(r&&r.net!=null)hit=+r.net}",
+      "new": "const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(side.id)];if(r&&r.ap!=null)hit=+r.ap}"
+    },
+    {
+      "tag": "NBA",
+      "why": "team rank = ESPN BPI Power Ranking (D.ranks ap)",
+      "old": "function sbNetTid(tid){const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(tid)];return r&&r.net!=null?+r.net:null}",
+      "new": "function sbNetTid(tid){const r=D.ranks&&D.ranks.teams&&D.ranks.teams[String(tid)];return r&&r.ap!=null?+r.ap:null}"
+    },
+    {
+      "tag": "NBA",
+      "n": 14,
+      "why": "idea text, settle check and parser say BPI instead of NET",
+      "old": "NET",
+      "new": "BPI"
+    },
+    {
+      "tag": "NBA",
+      "why": "rank idea pill: BPI (NBA has no tournament seeds during the season)",
+      "old": "['seed','Seeds']",
+      "new": "['seed','BPI']"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "sbProve (console-only self-check, never shown) uses this league's first two managers instead of hardcoded STOOPIDS names",
+      "old": "function sbProve(){const a='Paul',b='Nasty',",
+      "new": "function sbProve(){const a=((D&&D.owners||[])[0]||{}).name||'',b=((D&&D.owners||[])[1]||{}).name||'',"
+    },
+    {
+      "tag": "HOOPS",
+      "why": "sbProve player check: league managers, no hardcoded names",
+      "old": "sbTextPlayer('Jim','Paul',p.name,",
+      "new": "sbTextPlayer(b,a,p.name,"
+    },
+    {
+      "tag": "NBA",
+      "why": "'leads at halftime' settles at the end of the 2nd quarter in the NBA (STOOPIDS reads the end of the 1st college half)",
+      "old": "if(per===1&&((p.clock||{}).displayValue==='0:00'||/end of 1st half/i.test(p.text||'')))",
+      "new": "if(per===2&&((p.clock||{}).displayValue==='0:00'||/end of (the )?2nd quarter/i.test(p.text||'')))"
+    }
+  ],
+  "css": []
 }

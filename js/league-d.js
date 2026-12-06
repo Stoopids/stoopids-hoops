@@ -59,7 +59,7 @@ A.build=function(a){
   const touBy={};TOU.forEach(r=>{touBy[r.mid]=r});
   const records={};const addRec=(tid,w)=>{const r=records[tid]||(records[tid]={w:0,l:0});if(w)r.w++;else r.l++};
   games0.forEach(g=>{if(!(g.kind==='reg'||g.kind==='cup')||!S.isFinal(g))return;const wn=S.winnerSide(g),ls=S.loserSide(g);if(own[String(wn.id)]!=null||true){addRec(String(wn.id),1);addRec(String(ls.id),0)}});
-  const shortOf=(tid,fallback)=>{const t=TEAMS[tid];return(t&&(t.short||t.name))||fallback||String(tid)};
+  const shortOf=(tid,fallback)=>{const t=TEAMS[tid];return(t&&(t.short||t.abbr))||fallback||String(tid)};   /* HOOPS-abbr: no official short -> ESPN 3-letter code, not the full name */
   /* games with owners; only games that involve a rostered school are kept (the rest is not this league's business) */
   const ownersOf=tid=>own[String(tid)]!=null?[nameOf[own[String(tid)]]||'']:[];
   const games=games0.filter(g=>g&&g.home&&g.away&&(own[String(g.home.id)]!=null||own[String(g.away.id)]!=null)).map(g=>{

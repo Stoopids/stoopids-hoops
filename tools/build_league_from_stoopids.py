@@ -5,7 +5,7 @@ the expected number of times, so a STOOPIDS update that moves code fails loudly 
 Base: STOOPIDS commit BASE (read with git show from the STOOPIDS checkout, so its working tree / later commits never leak in).
 Run: python3 tools/build_league_from_stoopids.py [stoopids_src_dir]"""
 import re, sys, os, json, shutil, subprocess
-BASE = '90408da'   # sh57 pin: main 90408da (PR112 Open ends team name). Includes PR106-111; PR106 league.config.js not adopted (Hoops keeps its data layer/keys). PR108 NFL still unreachable via HOOPS-noNFL. ui.js 1.86.26.
+BASE = '5b72136'   # sh60 pin: main 5b72136 (request id kept on later saves; 2-1/3-1 chips). Includes 90408da (PR112) plus later STOOPIDS (Tally back on Bets, NFL in Games sub-tabs, ESPN scoreboard queue, open-bet copy). PR106 league.config.js not adopted. ui.js 1.86.30.
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/workspace/stoopids-src'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def src(rel):

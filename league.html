@@ -545,6 +545,8 @@ nav a.nt{text-decoration:none}
 /*</S29D-GGRID>*/
 /*<S29D-NEWBETS>*/ /* Bets tab: yellow new-bets count top-right, red chat count with a small 💬 top-left (existing .nu, label prefixed) */
 nav a.nt .s29nb,nav .nm-b>.s29nb,.nm-i>.s29nb{position:absolute;top:1px;right:2px;min-width:15px;background:#FFD400;color:#111;border-radius:99px;font-size:9px;font-weight:900;line-height:1;padding:2px 4px;text-align:center;pointer-events:none}
+nav a.nt[data-tab="bets27"]>.s29nb,nav a.nt[data-tab="bets"]>.s29nb{white-space:nowrap;width:max-content;max-width:none;overflow:visible}
+nav a.nt[data-tab="bets27"]:has(>.s29nb)>.nb,nav a.nt[data-tab="bets"]:has(>.s29nb)>.nb{display:none}
 nav .nm-b.on>.s29nb,.nm-i.on>.s29nb{background:#111;color:#FFD400}
 /*</S29D-NEWBETS>*/
 /*<S29D-HNB>*/.s29-hnb>h3{margin:12px 0 6px;font-size:1.05em}.s29-hnb{scroll-margin-top:8px}/*</S29D-HNB>*/
@@ -994,7 +996,7 @@ html body .card.oc .chips.school-grid .chip .cr{grid-column:2!important;grid-row
   </div>
 </section><!--</CHAT>-->
 <footer id="foot"></footer>
-<script src="shared/ui.js?v=1.86.26.sh59"></script>
+<script src="shared/ui.js?v=1.86.30.sh60"></script>
 <script src="js/version.js"></script><script src="js/core.js"></script><script src="js/scoring.js"></script><script src="js/league-d.js"></script><script src="js/league-sched.js"></script><script src="js/store.js"></script><script src="assets/teams.js"></script><script src="js/power-apply.js"></script><script src="js/league.js"></script><script src="js/hoops-recaps.js"></script><script src="js/hoops-archive.js"></script><script src="js/hoops-stoopids.js"></script><script>HOOPS.dataName="STOOPIDS_DATA";</script>
 <script>
 (function(){const L=window.LEAGUE&&LEAGUE.site;if(!L)return;if(L.title)document.title=L.title;const h=document.querySelector('.s12-hd h1');if(h&&L.app_html)h.innerHTML=L.app_html;const p=document.getElementById('lpres');if(p&&L.presents)p.textContent=L.presents;const hero=document.querySelector('.hero');if(hero&&L.hero_label)hero.setAttribute('aria-label',L.hero_label);const sh=document.getElementById('s12Share');if(sh&&L.share_label)sh.setAttribute('aria-label',L.share_label);})();
@@ -1390,10 +1392,10 @@ function hex2rgb(h){h=(h||'').replace('#','');if(h.length===3)h=h.split('').map(
 function lum(rgb){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(rgb[0])+.7152*f(rgb[1])+.0722*f(rgb[2])}
 function textOn(hex){const r=hex2rgb(hex);if(!r)return '#fff';const L=lum(r);return (1.05)/(L+.05) > (L+.05)/.05 ? '#fff':'#111'}
 function initials(n){n=String(n||'').replace(/\(.*?\)/g,' ').replace(/[^A-Za-z0-9 ]/g,' ').trim();if(!n||/^\d+$/.test(n))return '?';const w=n.split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
-function chip(tid,opt){opt=opt||{};const t=D.teams[tid]||{};if(!t.short&&opt.name)t.short=opt.name;const bg='#'+((t.color||'').replace('#','')||'3a4256');const alt='#'+((t.alt||'').replace('#','')||'ffffff');
+function chip(tid,opt){opt=opt||{};const t=D.teams[tid]||{};if(!t.short&&!t.abbr&&opt.name)t.short=opt.name;const bg='#'+((t.color||'').replace('#','')||'3a4256');const alt='#'+((t.alt||'').replace('#','')||'ffffff');
   const fg=textOn(bg);const ini=esc(initials(t.short||t.name||opt.name||tid));const logo=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=nologo>${ini}</span>'">`:`<span class="nologo" aria-hidden="true">${ini}</span>`;
   const url=((window.LEAGUE&&LEAGUE.espn&&LEAGUE.espn.team_page)||'https://www.espn.com/nba/team/_/id/')+encodeURIComponent(t.espn_id||tid);
-  return `<a class="chip${opt.big?' big':''}${opt.out?' out':''}" data-tid="${esc(tid)}" href="${url}" target="_blank" rel="noopener" title="Open ${esc(t.name||t.short||tid)} on ESPN" onclick="event.stopPropagation()" style="background:${bg};color:${fg};border-color:${alt}">${logo}${/*<RANKINGS>*/apBadge(tid)/*</RANKINGS>*/}${/*<RANK-CHIPS>*/opt.cn?'<span class="cn'+(/\s/.test(t.short||t.name||tid)?'':' one')+'">'+esc(t.short||t.name||tid)+'</span>'+/*<SYNC1>*/'<span class="cab">'+esc(String(t.abbr||t.short||'').toUpperCase().slice(0,4))+'</span>'/*</SYNC1>*/:/*</RANK-CHIPS>*/esc(t.short||t.name||tid)}</a>`}
+  return `<a class="chip${opt.big?' big':''}${opt.out?' out':''}" data-tid="${esc(tid)}" href="${url}" target="_blank" rel="noopener" title="Open ${esc(t.name||t.short||tid)} on ESPN" onclick="event.stopPropagation()" style="background:${bg};color:${fg};border-color:${alt}">${logo}${/*<RANKINGS>*/apBadge(tid)/*</RANKINGS>*/}${/*<RANK-CHIPS>*/opt.cn?'<span class="cn'+(/\s/.test(t.short||t.abbr||t.name||tid)?'':' one')+'">'+esc(t.short||t.abbr||t.name||tid)+'</span>'+/*<SYNC1>*/'<span class="cab">'+esc(String(t.abbr||t.short||'').toUpperCase().slice(0,4))+'</span>'/*</SYNC1>*/:/*</RANK-CHIPS>*/esc(t.short||t.abbr||t.name||tid)}</a>`}
 /* ---------- helpers ---------- */
 const rec=tid=>{const r=(D.records||{})[tid]||{w:0,l:0};return r.w+'-'+r.l};
 function mgrTot(teams){let w=0,l=0;(teams||[]).forEach(t=>{const r=(D.records||{})[t.tid]||{};w+=+r.w||0;l+=+r.l||0});const g=w+l;return {wl:w+'-'+l,gp:'('+g+')',gn:g}}
@@ -1595,15 +1597,23 @@ function lvDelay(now){
   const base=lvActive(now)?(LV.events>100?LVC.fastBigMs:LVC.fastMs):LVC.slowMs,back=Math.min(LVC.backMax,base*Math.pow(2,Math.min(LV.fails,6)));
   return Math.round(back*(0.9+Math.random()*0.2));
 }
+/* One scoreboard request at a time. NFL used to fire the current week and every later week together, with no timeout, and cache:'no-store' (some browsers then send Cache-Control and preflight; ESPN answers OPTIONS 403 with no ACAO, so the page sees a network failure). That queue is what also knocks out the college scoreboard on the same host. Calls for the scoreboard on screen go ahead of the week backfill. */
+const ESPNQ={n:0,hi:[],lo:[]};
+function espnFree(){ESPNQ.n--;const f=ESPNQ.hi.shift()||ESPNQ.lo.shift();if(f)f()}
+function espnGet(url,ms,pri){
+  const go=()=>{ESPNQ.n++;
+    const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),ms||12000):null;
+    return fetch(url,{credentials:'omit',signal:ctl?ctl.signal:undefined}).then(r=>{if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.json()}).finally(()=>{if(tm)clearTimeout(tm);espnFree()});
+  };
+  if(ESPNQ.n<1)return go();
+  return new Promise(res=>(pri?ESPNQ.hi:ESPNQ.lo).push(res)).then(go);
+}
+function lvRemember(events){try{if(events&&events.length)sessionStorage.setItem((HK+'espn_mcbb'),JSON.stringify({at:Date.now(),events}))}catch(e){}}
+function lvRestore(){try{const x=JSON.parse(sessionStorage.getItem((HK+'espn_mcbb'))||'null');if(!x||!Array.isArray(x.events)||!x.events.length)return false;const r=lvRun(x.events);LV.events=r.events;LV.matched=r.matched;if(!LV.lastOk)LV.lastOk=x.at||0;return true}catch(e){return false}}
 async function lvFetchDay(day){
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),LVC.timeoutMs):null;
-  try{
-    const r=await fetch(LVC.url+'?dates='+day.replace(/-/g,'')+'&limit=500',{credentials:'omit',signal:ctl?ctl.signal:undefined});   // plain GET with no extra request header, so the browser sends no CORS preflight
-    if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
-    const j=await r.json();
-    if(!j||!Array.isArray(j.events))throw new Error('bad payload');
-    return j.events;
-  }finally{if(tm)clearTimeout(tm)}
+  const j=await espnGet(LVC.url+'?dates='+day.replace(/-/g,'')+'&limit=500',LVC.timeoutMs,true);   // plain GET, no extra header, so the browser sends no CORS preflight
+  if(!j||!Array.isArray(j.events))throw new Error('bad payload');
+  return j.events;
 }
 async function lvCheck(manual){
   if(!LV.on||!D||LV.busy)return 'busy';
@@ -1615,10 +1625,10 @@ async function lvCheck(manual){
     LV.days=lvDays(now);
     for(const day of LV.days)events=events.concat(await lvFetchDay(day));   // sequential, never parallel
     ok=true;
-  }catch(e){LV.err=(e&&e.status===429)?'rate':'net';LV.fails+=(e&&e.status===429)?2:1}
+  }catch(e){LV.err=(e&&e.status===429)?'rate':'net';LV.fails+=(e&&e.status===429)?2:1;if(lvRestore())LV.err=null}
   if(ok){
     LV.fails=0;LV.err=null;LV.paused=false;LV.lastOk=Date.now();
-    try{const r=lvRun(events);LV.events=r.events;LV.matched=r.matched;LV.changed=r.changed;if(r.changed)lvRerender()}catch(_){}
+    try{const r=lvRun(events);LV.events=r.events;LV.matched=r.matched;LV.changed=r.changed;lvRemember(events);if(r.changed)lvRerender()}catch(_){}
   }
   LV.busy=false;lvSchedule();lvUI();
   try{freshTick()}catch(_){}   // MERGE FIX: the 'Standings updated' lead-in switches right after the first live check, even if no re-render happens (e.g. Standings tab)
@@ -1645,6 +1655,7 @@ function lvInit(){
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){clearTimeout(LV.timer);LV.timer=null;return}
     LV.fails=0;LV.paused=false;lvCheck(false).catch(()=>{});});   // back on screen: one immediate (debounced) check
+  if(lvRestore())lvRerender();
   if(!document.hidden)lvCheck(false).catch(()=>{});
   lvUI();
 }
@@ -1767,8 +1778,8 @@ function gameCard(g){
   /*<REFRESH-NOW>*/foot+=lvNote(g);/* HALF-SCORES footer line replaced by HS-INLINE *//*</REFRESH-NOW>*/
   const inner=`<div class="gh">${head}<div class="gbtns">${/*<S24-EDIT>*/s29GameBtn(g)/*</S24-EDIT>*/}${/*<QUICK-BET>*/qbBtn(g)/*</QUICK-BET>*/}</div></div>${row(g.away)}${row(g.home,'H')}<div class="gl">${foot}</div>`;
   const betLinks=gBetLinkHtml(g);
-  /*<GAMES-LOCAL>*/if(fin){const id=String(g.id),op=gOpen.has(id),sc=s=>`${esc(s.short||s.name||'')} ${s.score!=null?s.score:''}`;
-    /*<STEP5-GAMES>*/if(typeof SHARED_UI!=='undefined'&&SHARED_UI.finalCard){const card=SHARED_UI.finalCard({esc,cls:'gm',cls2:(g.h2h||g.civil?' h2h':'')+(gBetIds().has(id)?' gbet':''),attr:s24Attr('g',g.id),open:op,status:stLab,away:{name:g.away.short||g.away.name||'',score:g.away.score,win:g.away.win},home:{name:g.home.short||g.home.name||'',score:g.home.score,win:g.home.win},upset:g.upset&&g.upset.is,btnAttr:`data-gfin="${esc(id)}"`,btnAttr2:' onclick="gFin(this.dataset.gfin)"',body:inner+(op?boxSlot(g):'')});return betLinks?card.replace(/<\/div>$/,betLinks+'</div>'):card}/*</STEP5-GAMES> fallback below*/
+  /*<GAMES-LOCAL>*/if(fin){const id=String(g.id),op=gOpen.has(id),sc=s=>`${esc(s.short||(D.teams[s.id]||{}).abbr||s.name||'')} ${s.score!=null?s.score:''}`;
+    /*<STEP5-GAMES>*/if(typeof SHARED_UI!=='undefined'&&SHARED_UI.finalCard){const card=SHARED_UI.finalCard({esc,cls:'gm',cls2:(g.h2h||g.civil?' h2h':'')+(gBetIds().has(id)?' gbet':''),attr:s24Attr('g',g.id),open:op,status:stLab,away:{name:g.away.short||(D.teams[g.away.id]||{}).abbr||g.away.name||'',score:g.away.score,win:g.away.win},home:{name:g.home.short||(D.teams[g.home.id]||{}).abbr||g.home.name||'',score:g.home.score,win:g.home.win},upset:g.upset&&g.upset.is,btnAttr:`data-gfin="${esc(id)}"`,btnAttr2:' onclick="gFin(this.dataset.gfin)"',body:inner+(op?boxSlot(g):'')});return betLinks?card.replace(/<\/div>$/,betLinks+'</div>'):card}/*</STEP5-GAMES> fallback below*/
     return `<div class="gm gfin${op?' open':''}${g.h2h||g.civil?' h2h':''}${/*<SYNC1>*/gBetIds().has(id)?' gbet':''/*</SYNC1>*/}"${s24Attr('g',g.id)}><button type="button" class="gsum" data-gfin="${esc(id)}" aria-expanded="${op}" onclick="gFin(this.dataset.gfin)"><span class="gst">${esc(stLab)}</span><span class="${g.away.win?'w':''}">${sc(g.away)}</span><span class="mut">·</span><span class="${g.home.win?'w':''}">${sc(g.home)}</span>${g.upset&&g.upset.is?'<span>😱</span>':''}<span class="gch" aria-hidden="true">${op?'▾':'▸'}</span></button><div class="gbody"${op?'':' hidden'}>${inner}${/*<SYNC2-BOX>*/op?boxSlot(g):''/*</SYNC2-BOX>*/}</div>${betLinks}</div>`}/*</GAMES-LOCAL>*/
   return `<div class="gm${g.h2h||g.civil?' h2h':''}${/*<SYNC1>*/gBetIds().has(String(g.id))?' gbet':''/*</SYNC1>*/}"${/*<S24-EDIT>*/s24Attr('g',g.id)/*</S24-EDIT>*/}>${inner}${betLinks}${/*<GAMES-LOCAL>*/'<div class="gsp" aria-hidden="true"></div>'/*</GAMES-LOCAL>*/}${/*<QUICK-BET>*/qbHtml(g)/*</QUICK-BET>*/}</div>`}
 /*<QUICK-BET>*/
@@ -1845,7 +1856,9 @@ function gBetLinkHtml(g){const list=(gBetMap()[String(g&&g.id||'')]||[]).slice()
 /*<OWNED-GAMES>*/let gAll=false;   // 'Show unowned games' toggle: OFF by default
 /* a game is owned when at least one of its two teams belongs to one of the owners ON THAT GAME DAY (home/away.owners comes from the owners' team windows). The build keeps every game that touches ANY pool team, so a pool team whose owner window does not cover the day can leave a game with nobody's name on it: those are hidden unless the toggle is on. */
 const gOwned=g=>!!(g&&((g.home&&g.home.owners&&g.home.owners.length)||(g.away&&g.away.owners&&g.away.owners.length)));/*</OWNED-GAMES>*/
+function gTabs(){const b=(k,t)=>`<button type="button" class="rkseg-b${gMode===k?' on':''}" data-gm="${k}" aria-pressed="${gMode===k}" onclick="gMode='${k}';gDay='all';render()">${t}</button>`;return `<div class="segrow"><div class="rkseg" role="group" aria-label="Games view">${b('upcoming','Upcoming')}${b('scores','Past Games')}${b('nfl','NFL')}</div>${'<button type="button" class="rkseg-b segref gref" aria-label="Refresh live games" title="Refresh live games" onclick="lvManual()">'+lvBtnTxt()+'</button>'}</div>`}
 function vGames(){gBetCache=null;
+  if(gMode==='nfl')return gTabs()+vNfl();
   /*<OWNED-GAMES>*/const every=D.games||[],nHidden=every.filter(g=>!gOwned(g)).length;if(!nHidden)gAll=false;const all=gAll?every:every.filter(gOwned);/*</OWNED-GAMES>*/
   const ups=all.filter(g=>g.status!=='final'),fin=all.filter(g=>g.status==='final');
   if(!gMode)gMode=ups.length?'upcoming':'scores';
@@ -1862,7 +1875,7 @@ function vGames(){gBetCache=null;
   const monHtml=`<select class="gf2-s gmon-sel${curMon?' on':''}" aria-label="Jump to month" onchange="if(this.value){gDay=this.value;render()}"><option value="">Month</option>${GMON.map(([m,l])=>{const f=firstIn(m);return `<option value="${f||''}" data-mon="${m}"${m===curMon?' selected':''}${f?'':' disabled'}>${l}</option>`}).join('')}</select>`;
   let gCapped=0;if(gDay==='all'&&gMode==='upcoming'){const near=days.slice().sort().slice(0,12),ns=new Set(near),n0=list.length;list=list.filter(g=>ns.has(etKey(g)));gCapped=n0-list.length}   // full schedule is loaded: 'All days' shows the next 12 game days; later days via the day list or month chips/*</S26U-MONTH-JUMP>*/
   if(gMode==='upcoming'){const sk=g=>etKey(g)+(isTBD(g)?'~':' ')+(g.start||'');list.sort((a,b)=>sk(a).localeCompare(sk(b)))}   // 'time TBD' games last within their day
-  /*<S29D-GF>*/let h=`<div class="segrow"><div class="rkseg" role="group" aria-label="Games view"><button type="button" class="rkseg-b${gMode==='upcoming'?' on':''}" data-gm="upcoming" aria-pressed="${gMode==='upcoming'}" onclick="gMode='upcoming';gDay='all';render()">Upcoming</button><button type="button" class="rkseg-b${gMode==='scores'?' on':''}" aria-pressed="${gMode==='scores'}" onclick="gMode='scores';gDay='all';render()">Past games</button></div>${/*<SYNC1>*/'<button type="button" class="rkseg-b segref gref" aria-label="Refresh live games" title="Refresh live games" onclick="lvManual()">'+lvBtnTxt()+'</button>'/*</SYNC1>*/}</div><div class="gfone"><div class="gf3"><div class="gf2 gfpills"><select class="gf2-s${gOwner!=='all'?' on':''}" aria-label="Owner" onchange="gOwner=this.value;render()"><option value="all">${esc((window.LEAGUE&&LEAGUE.site&&LEAGUE.site.copy&&LEAGUE.site.copy.all_managers)||'All Stoops')}</option>${D.owners.map(o=>`<option value="${esc(o.name)}"${o.name===gOwner?' selected':''}>${esc(o.emoji)} ${esc(PN(o.name))}</option>`).join('')}</select><button type="button" class="gf2-b${gH2H?' on':''}" aria-pressed="${gH2H}" title="Only games where both teams are owned by Stoops" onclick="gH2H=!gH2H;render()">Stoop vs Stoop</button>${monHtml}<select class="gf2-s${gDay!=='all'?' on':''}" aria-label="Day" onchange="gDay=this.value;render()"><option value="all">All days</option>${days.map(k=>`<option value="${k}"${k===gDay?' selected':''}>${esc(etLabel(k))}</option>`).join('')}</select><input type="search" class="gf2-s gq${gQ?' on':''}" aria-label="Search teams" placeholder="Search teams" value="${esc(gQ)}" onchange="gQ=this.value.trim();render()"></div></div></div>${/*<OWNED-GAMES>*/nHidden?`<label class="gUn"><input type="checkbox" id="gUnowned"${gAll?' checked':''} onchange="gAll=this.checked;render()"> Show unowned games <span class="mut">(${nHidden} hidden)</span></label>`:''/*</OWNED-GAMES>*/}`;/*</S29D-GF>*/
+  /*<S29D-GF>*/let h=`${gTabs()}<div class="gfone"><div class="gf3"><div class="gf2 gfpills"><select class="gf2-s${gOwner!=='all'?' on':''}" aria-label="Owner" onchange="gOwner=this.value;render()"><option value="all">${esc((window.LEAGUE&&LEAGUE.site&&LEAGUE.site.copy&&LEAGUE.site.copy.all_managers)||'All Stoops')}</option>${D.owners.map(o=>`<option value="${esc(o.name)}"${o.name===gOwner?' selected':''}>${esc(o.emoji)} ${esc(PN(o.name))}</option>`).join('')}</select><button type="button" class="gf2-b${gH2H?' on':''}" aria-pressed="${gH2H}" title="Only games where both teams are owned by Stoops" onclick="gH2H=!gH2H;render()">Stoop vs Stoop</button>${monHtml}<select class="gf2-s${gDay!=='all'?' on':''}" aria-label="Day" onchange="gDay=this.value;render()"><option value="all">All days</option>${days.map(k=>`<option value="${k}"${k===gDay?' selected':''}>${esc(etLabel(k))}</option>`).join('')}</select><input type="search" class="gf2-s gq${gQ?' on':''}" aria-label="Search teams" placeholder="Search teams" value="${esc(gQ)}" onchange="gQ=this.value.trim();render()"></div></div></div>${/*<OWNED-GAMES>*/nHidden?`<label class="gUn"><input type="checkbox" id="gUnowned"${gAll?' checked':''} onchange="gAll=this.checked;render()"> Show unowned games <span class="mut">(${nHidden} hidden)</span></label>`:''/*</OWNED-GAMES>*/}`;/*</S29D-GF>*/
   if(!list.length)return h+`<div class="card">${all.length?'Nothing matches those filters.':nHidden/*<OWNED-GAMES>*/?'No games with an owned team right now 🏀 Check back soon. (Games where nobody in the pool owns either team are hidden.)'/*</OWNED-GAMES>*/:'No games for rostered teams yet. Check back when the schedule fills in.'}</div>`;
   if(gMode==='upcoming'&&D.meta.mode==='preseason')h+=`<div class="card note">Preseason: sportsbooks have posted lines for just some of the next few nights so far (lines are pulled for about the next 10 days). Everything refreshes automatically.</div>`;
   let cur=null;
@@ -2732,7 +2745,7 @@ function s29NbCount(){const seen=s29NbSeen();if(!(U.doc&&U.doc.bets))return 0;le
 function s29NbListOn(){return tab==='bets27'&&typeof OB_VIEW!=='undefined'&&OB_VIEW==='all'}
 function s29NbUpdate(){const nav=$('#nav');if(!nav||!D)return;if(s29NbListOn())lsSet(S29NB_KEY,new Date().toISOString());
   const a=nav.querySelector('a.nt[data-tab="bets27"]')||nav.querySelector('a.nt[data-tab="bets"]');if(!a)return;const n=s29NbListOn()?0:s29NbCount();let e=a.querySelector('.s29nb');
-  if(!n){if(e)e.remove();return}if(!e){e=document.createElement('b');e.className='s29nb';e.setAttribute('aria-hidden','true');a.appendChild(e)}e.textContent=n>99?'99+':String(n);a.title=n+' new bet'+(n>1?'s':'')}
+  if(!n){if(e)e.remove();return}if(!e){e=document.createElement('b');e.className='s29nb';e.setAttribute('aria-hidden','true');a.appendChild(e)}const num=n>99?'99+':String(n);e.textContent=a.querySelector(':scope>.nb')?'new '+num:num;a.title=n+' new bet'+(n>1?'s':'')}
 setInterval(()=>{try{s29NbUpdate()}catch(_){}},3000);
 /*</S29D-NEWBETS>*/
 /*<STEP12-RECAPNEW>*/ // yellow count on the Recap tab = weekly write-ups (RECAPS) this device has not opened yet. Same pill as the Bets new-bet count. Seen = date|title keys in localStorage, written only when Recap is actually open. A missing key means none seen (Week 1 counts). v1 (stoopids_recap_seen) marked the list on first paint, so it could not tell "opened" from "loaded". localStorage only, nothing remote.
@@ -3243,7 +3256,7 @@ function b27Valid0(x,names){/*</V25>*/
   if(!Number.isInteger(n)||n<1||!isFinite(t)||typeof x.text!=='string')return null;
   const status=['open','backer','other','push','void'].includes(x.status)?x.status:'open';
   const legs=b27Legs(x);
-  return {id:x.id,n,backer:x.backer,other:x.other,/*<BUNDLE>*/...(opps.length>1?{opponents:opps}:{}),/*</BUNDLE>*/amt:st,odds:{a,b},text:b27Clean(x.text),created_at:new Date(t).toISOString(),status,settled_at:x.settled_at&&isFinite(Date.parse(x.settled_at))?new Date(x.settled_at).toISOString():null/*<MULTI-BET>*/,g:typeof x.g==='string'&&/^[a-z0-9]{6,24}$/.test(x.g)?x.g:undefined/*</MULTI-BET>*//*<S24-EDIT>*/,...s24ValidExtra(x,status,opps)/*</S24-EDIT>*/,...b27WhenFields(x)/*<S25>*/,...s25ValidExtra(x,names,status)/*</S25>*//*<S29E-POSTED>*/,...(typeof x.postedBy==='string'&&names.includes(legacyOwner(x.postedBy))?{postedBy:legacyOwner(x.postedBy)}:{}),...(x.postedAt&&isFinite(Date.parse(x.postedAt))?{postedAt:new Date(x.postedAt).toISOString()}:{})/*</S29E-POSTED>*/,...(legs?{legs}:{})};
+  return {id:x.id,n,backer:x.backer,other:x.other,/*<BUNDLE>*/...(opps.length>1?{opponents:opps}:{}),/*</BUNDLE>*/amt:st,odds:{a,b},text:b27Clean(x.text),created_at:new Date(t).toISOString(),status,settled_at:x.settled_at&&isFinite(Date.parse(x.settled_at))?new Date(x.settled_at).toISOString():null/*<MULTI-BET>*/,g:typeof x.g==='string'&&/^[a-z0-9]{6,24}$/.test(x.g)?x.g:undefined/*</MULTI-BET>*//*<S24-EDIT>*/,...s24ValidExtra(x,status,opps)/*</S24-EDIT>*/,...b27WhenFields(x)/*<S25>*/,...s25ValidExtra(x,names,status)/*</S25>*//*<S29E-POSTED>*/,...(typeof x.postedBy==='string'&&names.includes(legacyOwner(x.postedBy))?{postedBy:legacyOwner(x.postedBy)}:{}),...(x.postedAt&&isFinite(Date.parse(x.postedAt))?{postedAt:new Date(x.postedAt).toISOString()}:{})/*</S29E-POSTED>*/,...(legs?{legs}:{}),...(typeof x.req==='string'&&/^rq[a-z0-9]{8,22}$/.test(x.req)?{req:x.req}:{})};
 }
 function b27Parse(txt,names){
   try{if(!txt||!txt.trim())return [];let d=JSON.parse(txt);if(typeof d==='string')d=JSON.parse(d);
@@ -3305,7 +3318,7 @@ function s25V25Gate(o){if(!o||!V25(o.id))return o;
   if(['backer','other','push'].includes(o.status)&&!s25Stamped(o.settled_at)){const y=Object.assign({},o,{status:'open',settled_at:null});delete y.src;delete y.fx;delete y.fxh;return y}
   return o}
 /*</V25>*/
-const b27Day=ms=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(ms));
+const b27Day=ms=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(ms));
 const b27MaxN=bets=>bets.reduce((m,b)=>Math.max(m,b.n),0);
 async function b27Get(){const r=await fetch(PULK.url,{cache:'no-store'});if(!r.ok)throw 0;return b27Parse(await r.text(),b27OwnerNames())}
 /*<SAFE-RACE>*/
@@ -3595,7 +3608,7 @@ function b27PSync(){try{const m=document.getElementById('main');if(!m)return;
   const sc=document.getElementById('b27SelCnt');if(sc)sc.textContent=(U.pp.length||0)+' selected';
   /*<S26F-POOL>*/const pb=document.getElementById('b27Place');if(pb){pb.disabled=!!U.busy;pb.removeAttribute('aria-disabled')}s26fPaint()/*</S26F-POOL>*/}catch(e){}}
 function b27PoolShell(){return `<div class="card b27-form">${typeof SHARED_UI!=='undefined'&&SHARED_UI.entryHead?SHARED_UI.entryHead('wiu',b27KindOnly()):''}</div>`}
-function b27PoolPostedDay(ms){const d=new Date(ms);if(!ms||isNaN(d))return '';const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];return mo+' '+d.getDate()}
+function b27PoolPostedDay(ms){const d=new Date(ms);if(!ms||isNaN(d))return '';return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}).format(d)}
 function b27PoolSettleWord(b){const k=window.SHARED_UI?SHARED_UI.whenKind(b):'unknown';if(k==='game')return 'End Of Game';if(k==='season')return 'End Of Season';if(k==='date')return SHARED_UI.estOk(b.est)?SHARED_UI.estLabel(b.est):'Set A Date';return 'Not Sure Yet'}
 function b27PoolClip(b){if(!b)return '';const money=n=>'$'+b27Num(n),st=b.status==='void'?'Cancelled':b.back?'Settled':'Unsettled';
   const pay=b.places&&b.places.length?'Payouts: '+b.places.map((a,i)=>s26fPlaceName(i)+' '+money(a)).join(' · '):'Payouts not entered yet.';
@@ -3674,8 +3687,8 @@ function b27PoolCard(b,me){
   return h+/*<S25C-RX>*/s25RxHtml(b,me)/*</S25C-RX>*/+'</div>'}
 /*<S25D-TS>*/
 function s25dWhen(iso,now){const d=new Date(iso);if(!iso||isNaN(d))return '';now=now||new Date();
-  const o={month:'short',day:'numeric'};if(d.getFullYear()!==now.getFullYear())o.year='numeric';
-  return new Intl.DateTimeFormat('en-US',o).format(d)+', '+S25.localTime(d)}
+  const o={month:'short',day:'numeric',timeZone:'America/New_York'};const ey=s=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric'}).format(s);if(ey(d)!==ey(now))o.year='numeric';
+  return new Intl.DateTimeFormat('en-US',o).format(d)+', '+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(d)}
 function s25dTsHtml(b){const settled=b.kind==='pool'?!!b.back&&b.status==='open'||['backer','other','push'].includes(b.status):['backer','other','push'].includes(b.status);
   const p=[],c=s25dWhen(b.created_at),t=settled?s25dWhen(b.settled_at):'';if(c&&b.kind!=='pool')p.push('Placed '+c);if(t)p.push('Settled '+t);
   return p.length?'<div class="s25ts" data-s25-ts="'+esc(b.id)+'">'+esc(p.join(' · '))+'</div>':''}
@@ -3821,7 +3834,7 @@ function b27Card(b,me){
   return h+fix+`<div class="b27-foot">${posted}${/*<S25>*/s25RxHtml(b,me)/*</S25>*/}</div></div>`;
 }
 function b27PostedLine(b){const who=b&&b.postedBy?b27MgrShort(b.postedBy):'',placed=s25dWhen((b&&(b.postedAt||b.created_at))||''),done=['backer','other','push'].includes(b&&b.status),settled=done?s25dWhen(b.settled_at):'';
-  const bits=[];if(who)bits.push('Posted by '+who);if(placed)bits.push('Placed '+placed);if(settled)bits.push('Settled '+settled);
+  const bits=[];if(b&&b.req){const reqBy=b27MgrShort(b.backer),accBy=b27MgrShort(b.postedBy||b.other);if(reqBy&&accBy)bits.push('Requested by '+reqBy+', accepted by '+accBy)}else if(who)bits.push('Posted by '+who);if(placed)bits.push('Placed '+placed);if(settled)bits.push('Settled '+settled);
   return bits.length?`<div class="b27-ts">${esc(bits.join(' · '))}</div>`:''}
 /*<OWES-TABLE>*/
 const b27E1=e=>{e=String(e||'');try{return new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(e)[Symbol.iterator]().next().value.segment}catch(_){return Array.from(e)[0]||''}};   // first emoji only (phones: two-emoji names stay short)
@@ -3897,7 +3910,7 @@ function b27MlGame(){const t=String(U.text||'').toLowerCase(),list=(D.games||[])
   return list.find(g=>typeof qbOk==='function'&&qbOk(g))||null}
 function b27MlHtml(){const g=b27MlGame();if(!g||typeof SHARED_UI==='undefined'||!SHARED_UI.mlPills)return '';return '<div class="qbs-r qbs-mkt"><span class="qbs-l">ML</span><span class="qbs-s">'+SHARED_UI.mlPills(g,{e:esc,name:qbNm,stake:U.amt||5,attr:i=>`onclick="b27Ml('${esc(g.id)}',${i})"`})+'</span></div>'}
 function b27Ml(id,i){const g=(D.games||[]).find(x=>String(x.id)===String(id)),q=g&&SHARED_UI.mlQuote(g);if(!q)return;const side=i?g.home:g.away,other=i?g.away:g.home,fav=String(side.id)===String(q.favId);
-  U.odds=[q.a,q.b];U.custom=!(q.a===1&&q.b===1);U.customTxt=q.label==='Even'?'':q.label;U.text=qbNm(side)+' ML v '+qbNm(other);
+  U.odds=[q.a,q.b];U.custom=![[1,1],[2,1],[3,1],[4,1]].some(([a,b])=>a===+q.a&&b===+q.b);U.customTxt=U.custom&&q.label!=='Even'?q.label:'';U.text=qbNm(side)+' ML v '+qbNm(other);
   U.rdEd={k:'ml',ml:1,t:qbNm(side),o:qbNm(other),l:null,sp:'mcbb',d:g.day||'',fav:fav?qbNm(side):qbNm(other)};U.wk='game';U.whenPick=false;render()}
 function vB27(){
   b27Seen();b27DropStale();
@@ -3970,7 +3983,7 @@ const RQ=(typeof SHARED_UI!=='undefined'&&SHARED_UI.Requests)?SHARED_UI.Requests
   tname:s=>qbNm(s),dateET:g=>qbDate(g),link:()=>location.href.split('#')[0]+'#bets27',goRequest:()=>{tab='bets27';OB_VIEW='request'},waiting:()=>{try{const me=b27Who();return me&&U.doc&&U.doc.bets?U.doc.bets.filter(b=>s24Waiting(b,me)).length:0}catch(e){return 0}},navEl:()=>document.querySelector('a.nt[data-tab="bets27"]')||document.querySelector('a.nt[data-tab="bets"]'),
   get:async()=>{const r=await fetch(REQ_URL,{cache:'no-store'});if(!r.ok)throw 0;return r.text()},
   set:async txt=>{const w=await fetch(REQ_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:txt});if(!w.ok)throw 0},
-  placeBet:async(r,me)=>{const id=b27Rid(),at=new Date().toISOString(),built=r&&r.free?{text:b27Clean(r.txt)}:(r&&(r.gid||r.game))?b27ReqBet(r):{text:b27Clean(r.txt)};const text=built.text||b27Clean(r.txt);if(text){if(!r.lab||r.lab===r.txt)r.lab=text;r.txt=text}let rd=null;if(!r.free){try{const pinned=r&&r.rd&&s25ValidExtra({rd:r.rd},b27OwnerNames(),'open').rd;if(pinned&&pinned.k&&pinned.k!=='manual')rd=pinned}catch(e){}if(!rd)rd=built.rd;if(!rd||rd.k==='manual'){try{rd=S25.parse(text,r.start||at)}catch(_){}}}
+  placeBet:async(r,me)=>{const id=b27Rid(),at=new Date().toISOString(),built=r&&r.free?{text:b27Clean(r.txt)}:(r&&(r.gid||r.game))?b27ReqBet(r):{text:b27Clean(r.txt)};const text=built.text||b27Clean(r.txt);if(text){if(!r.lab||r.lab===r.txt)r.lab=text;r.txt=text}let rd=null;if(!r.free){try{const pinned=r&&r.rd&&s25ValidExtra({rd:r.rd},b27OwnerNames(),'open').rd;if(pinned&&pinned.k&&pinned.k!=='manual')rd=pinned}catch(e){}if(!rd)rd=built.rd;if(!rd||rd.k==='manual'){try{rd=S25.parse(text,r.start||at)}catch(_){}}}else{const n=nflReading(text,r.start||at);if(n){try{rd=s25ValidExtra({rd:n},b27OwnerNames(),'open').rd||n}catch(e){rd=n}}}
     const w=SHARED_UI.whenPack(r.wk,r.est,r.sid)||SHARED_UI.whenPack('unknown');
     const legs=b27Legs(r);if(legs)rd=null;
     const nb=Object.assign({id,backer:r.by,other:me,postedBy:me,postedAt:at,amt:r.amt,odds:{a:(r.odds||[1,1])[0],b:(r.odds||[1,1])[1]},text,status:'open',req:r.id,wk:w.wk,est:w.est,sid:w.sid},rd?{rd}:{},legs?{legs}:{});
@@ -3984,10 +3997,10 @@ function reqSpotCount(r){if(!r)return 0;const to=(r.to||[]).filter(id=>id&&id!==
 function formCopyReq(){if(typeof RQ==='undefined'||!RQ.S||!RQ.S.f)return null;const f=RQ.S.f,me=typeof b27Who==='function'?b27Who():'';const others=(typeof b27Others==='function'?b27Others():[]).filter(n=>n!==me);const picked=Array.isArray(f.to)&&f.to.length?f.to.slice():[];const to=picked.length?picked:others;const slots=f.sAll?null:(f.slots?Math.min(+f.slots||1,to.length):(picked.length?null:1));return {by:me,to,slots,txt:f.text||'',lab:f.lineBase||''}}
 function shortTo(r){return (r&&r.to||[]).filter(id=>id&&id!==r.by).map(id=>b27MgrShort(id)).filter(Boolean)}
 function sameNames(a,b){return !!(a&&b&&a.length===b.length&&a.every((n,i)=>n===b[i]))}
-function oppNamesOf(line){const i=String(line||'').indexOf(' v ');if(i<0)return null;const roster=new Set(stoopRoster());if(!roster.size)return null;const bits=line.slice(i+3).split(',');const names=[];let suffix='';for(let p=0;p<bits.length;p++){let tok=bits[p];if(p===bits.length-1){const cut=tok.search(/\s*(?:·|—|💣|💥|\beach\b)/);if(cut>=0){suffix=tok.slice(cut);tok=tok.slice(0,cut)}}const name=tok.trim();if(!name||!roster.has(name))return null;names.push(name)}if(names.length<2)return null;return {i,names,suffix}}
-function withTaker(line){if(/· 1 taker/.test(line))return line;if(/💣\s*$/.test(line))return line.replace(/\s*💣\s*$/,' · 1 taker 💣');return line+' · 1 taker'}
+function oppNamesOf(line){const i=String(line||'').indexOf(' v ');if(i<0)return null;const roster=new Set(stoopRoster());if(!roster.size)return null;const bits=line.slice(i+3).split(',');const names=[];let suffix='';for(let p=0;p<bits.length;p++){let tok=bits[p];if(p===bits.length-1){const cut=tok.search(/\s*(?:·|—|💣|💥|\(|\beach\b)/);if(cut>=0){suffix=tok.slice(cut);tok=tok.slice(0,cut)}}const name=tok.trim();if(!name||!roster.has(name))return null;names.push(name)}if(names.length<2)return null;return {i,names,suffix}}
+function withSpots(line,req){if(!req||/\(\d+\s+of\s+\d+\s+Stoops?\)|\(\d+\s+Stoops?\)/.test(line))return line;const max=reqSpotCount(req);if(!(max>0))return line;const got=(req.took||[]).map(x=>x&&(x.m||x)).filter(Boolean).length,word=max===1?'1 Stoop':max+' Stoops',bit=' ('+(got>0&&got<max?got+' of '+word:word)+')';if(/💣\s*$/.test(line))return line.replace(/\s*💣\s*$/,bit+' 💣');return line+bit}
 function guessCopyReq(text){const line=(String(text||'').split('\n')[0])||'';if(!/💣/.test(line)||/💥/.test(line))return null;const parsed=oppNamesOf(line);const names=parsed?parsed.names:null;if(!names&&!/ v Anyone\b/.test(line))return null;const body=(String(text).split('\n')[1]||'').toLowerCase();const list=(typeof RQ!=='undefined'&&RQ.S&&Array.isArray(RQ.S.list))?RQ.S.list:[];const fr=formCopyReq();const editing=!!(typeof RQ!=='undefined'&&RQ.S&&RQ.S.edit);if(editing&&fr&&(!names||sameNames(names,shortTo(fr))))return fr;let best=null,score=-1;if(names){for(const r of list){if(!sameNames(names,shortTo(r)))continue;const t=String(r.txt||r.lab||'').toLowerCase();let s=1;if(body&&t&&(body.indexOf(t.slice(0,24))>=0||t.indexOf(body.slice(0,24))>=0))s=3;if(s>score){score=s;best=r}}}if(best)return best;if(fr&&(!names||sameNames(names,shortTo(fr))))return fr;return null}
-function foldOppLine(line,req){const request=/💣/.test(line)&&!/💥/.test(line);const parsed=oppNamesOf(line);if(!parsed){if(request&&req&&reqSpotCount(req)===1&&/ v Anyone\b/.test(line))return withTaker(line);return line}const {i,names,suffix}=parsed;let label=stoopOppLabel(names);if(request){const words=leagueCopy();if(label===words.all||names.length>=words.others)label='Anyone';let out=line.slice(0,i+3)+label+suffix;if(req&&reqSpotCount(req)===1&&(label==='Anyone'||/^\d+\s/.test(label)))out=withTaker(out);return out}return line.slice(0,i+3)+label+suffix}
+function foldOppLine(line,req){const request=/💣/.test(line)&&!/💥/.test(line);const parsed=oppNamesOf(line);if(!parsed){if(request&&req&&/ v Anyone\b/.test(line))return withSpots(line.replace(/ v Anyone\b/,''),req);return line}const {i,names,suffix}=parsed;let label=stoopOppLabel(names);if(request){const words=leagueCopy();if(label===words.all||names.length>=words.others)label='Anyone';let out=line.slice(0,i+3)+label+suffix;if(label==='Anyone')out=out.replace(/ v Anyone\b/,'');return withSpots(out,req)}return line.slice(0,i+3)+label+suffix}
 function foldCopyText(text){const s=String(text==null?'':text);if(!s)return s;const req=guessCopyReq(s);const lines=s.split('\n');let changed=false;for(let n=0;n<lines.length;n++){const next=foldOppLine(lines[n],req);if(next!==lines[n]){lines[n]=next;changed=true}}return changed?lines.join('\n'):s}
 function copyOppFold(text,r){if(!r)return foldCopyText(text);const s=String(text==null?'':text);if(!s)return s;return s.split('\n').map(line=>foldOppLine(line,r)).join('\n')}
 if(RQ){const ct=RQ.copyText.bind(RQ),wt=RQ.waText.bind(RQ);RQ.copyText=function(r,kind,acc){return copyOppFold(ct(r,kind,acc),kind==='bet'||kind==='acc'||kind==='settled'||kind==='settle'?null:r)};RQ.waText=function(r,kind,acc){return copyOppFold(wt(r,kind,acc),kind==='bet'||kind==='acc'?null:r)};RQ.parlayText=RQ.copyText}
@@ -4001,12 +4014,13 @@ function obEqual(){const row=document.querySelector('#main>.tabs.ob-seg.ob-desk'
 function stickTo(el){if(!el)return;if(window.S26W)window.S26W.user=true;const go=()=>{const mt=parseFloat(getComputedStyle(el).marginTop)||0;const y=Math.round(el.getBoundingClientRect().top+window.scrollY-obRows()-mt);if(Math.abs((window.scrollY||0)-y)>1)window.scrollTo(0,Math.max(0,y))};go();requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,80)}
 function obAlign(){const head=obLandEl();if(head)stickTo(head)}
 function betsLand(){if(tab!=='bets27'&&tab!=='bets')return;obAlign()}
-function b27IsViewWord(s){return /^(open|request|tally|form|write|all|stoopid)$/i.test(String(s||''))}
-function b27ApplyViewWord(s){s=String(s||'').toLowerCase();if(s==='request')OB_VIEW='request';else if(s==='write'||s==='form')OB_VIEW='form';else if(s==='tally')OB_VIEW='tally';else if(s==='stoopid')OB_VIEW='stoopid';else if(s==='all'||s==='open')OB_VIEW='all';else return false;return true}
-function b27ViewSlug(){if(typeof OB_VIEW==='undefined')return '';if(OB_VIEW==='request')return 'request';if(OB_VIEW==='form')return 'write';if(OB_VIEW==='stoopid')return 'stoopid';if(OB_VIEW==='tally')return 'tally';if(OB_VIEW==='all'||OB_VIEW==='open')return 'all';return ''}
+function b27IsViewWord(s){return /^(open|request|tally|form|write|all|stoopid|nfl)$/i.test(String(s||''))}
+function b27ApplyViewWord(s){s=String(s||'').toLowerCase();if(s==='request')OB_VIEW='request';else if(s==='write'||s==='form')OB_VIEW='form';else if(s==='tally')OB_VIEW='tally';else if(s==='stoopid')OB_VIEW='stoopid';else if(s==='nfl'){tab='games';gMode='nfl'}else if(s==='all'||s==='open')OB_VIEW='all';else return false;return true}
+function b27ViewSlug(){if(typeof OB_VIEW==='undefined')return '';if(OB_VIEW==='request')return 'request';if(OB_VIEW==='form')return 'write';if(OB_VIEW==='stoopid')return 'stoopid';if(OB_VIEW==='nfl')return 'nfl';if(OB_VIEW==='tally')return 'tally';if(OB_VIEW==='all'||OB_VIEW==='open')return 'all';return ''}
 function obView(v){tab='bets27';
   if(v==='open')OB_VIEW='all';
   else if(v==='tally')OB_VIEW='tally';
+  else if(v==='nfl'){tab='games';gMode='nfl'}
   else if(v==='stoopid'){OB_VIEW='stoopid';try{const me=typeof sbMe==='function'?sbMe():'';if(me&&window.SB&&SB.sel.indexOf(me)<0){SB.sel.unshift(me);SB.key=''}}catch(e){}}
   else OB_VIEW=v==='request'?'request':v==='all'?'all':'form';
   render();try{s24Put(true)}catch(e){}betsLand();if(v==='stoopid'&&typeof sbKick==='function')sbKick()}
@@ -4047,12 +4061,17 @@ function nflParse(j){return ((j&&j.events)||[]).map(ev=>{const c=(ev.competition
   const line=(odds.details||odds.overUnder!=null||aml!=null||hml!=null)?{fav:fav?fav.id:null,fav_name:fav?fav.short:'',dog:dog?dog.id:null,sp:sp>0?sp:null,ou:odds.overUnder!=null&&isFinite(+odds.overUnder)?+odds.overUnder:null,p:(odds.provider&&(odds.provider.displayName||odds.provider.name))||'',aml,hml,type:status==='final'?'close':'open'}:null;
   let day='';try{day=S25.etDay(ev.date)}catch(e){}
   return {id:String(ev.id),start:ev.date||'',day,status,away,home,line,neutral:!!c.neutralSite,kind:'nfl',_lv:status==='live'?{detail:ty.shortDetail||'Live'}:null}}).filter(Boolean)}
-function nflLoad(force){if(NFL.busy)return;if(!force&&NFL.st==='ok'&&Date.now()-NFL.at<60000)return;NFL.busy=1;if(NFL.st!=='ok')NFL.st='load';
-  const base=S25.ESPN+'football/nfl/scoreboard',grab=u=>fetch(u,{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
-  grab(base).then(j=>{const year=(j.season&&j.season.year)||'',type=(j.season&&j.season.type)||2,week=(j.week&&j.week.number)||1,urls=[];
-    const add=(st,w)=>urls.push(base+'?seasontype='+st+'&week='+w+(year?'&dates='+year:''));
-    if(type===3){for(let w=week;w<=5;w++)add(3,w)}else if(type>3)urls.push(base);else{for(let w=week;w<=18;w++)add(2,w);for(let w=1;w<=5;w++)add(3,w)}
-    return Promise.all(urls.map(u=>grab(u).catch(()=>({events:[]}))))}).then(arr=>{const seen={},events=[];(arr||[]).forEach(x=>((x&&x.events)||[]).forEach(ev=>{if(ev&&ev.id&&!seen[ev.id]){seen[ev.id]=1;events.push(ev)}}));if(!events.length)throw 0;NFL.list=nflParse({events});NFL.st='ok';NFL.at=Date.now()}).catch(()=>{if(NFL.st!=='ok')NFL.st='err'}).then(()=>{NFL.busy=0;if(typeof OB_VIEW!=='undefined'&&OB_VIEW==='nfl'&&typeof render==='function')render()})}
+function nflRead(j){const out=[];((j&&j.events)||[]).forEach(ev=>{try{const g=nflParse({events:[ev]});if(g&&g[0])out.push(g[0])}catch(e){}});return out}
+function nflMerge(lists){const seen={},all=[];(lists||[]).forEach(list=>{(list||[]).forEach(g=>{if(g&&g.id&&!seen[g.id]){seen[g.id]=1;all.push(g)}})});return all}
+function nflRemember(list){try{sessionStorage.setItem((HK+'nfl_games'),JSON.stringify({at:Date.now(),list}))}catch(e){}}
+function nflKeep(){if(NFL.list&&NFL.list.length){NFL.st='ok';return true}try{const x=JSON.parse(sessionStorage.getItem((HK+'nfl_games'))||'null');if(x&&Array.isArray(x.list)&&x.list.length){NFL.list=x.list;NFL.at=x.at||0;NFL.st='ok';return true}}catch(e){}return false}
+function nflPaint(){if(typeof render!=='function')return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;const rq=typeof RQ!=='undefined'&&RQ&&RQ.S&&RQ.S.f&&(RQ.S.f.tool==='parlay'||RQ.S.f.parlay),wiu=typeof U!=='undefined'&&U&&U.parlay;if(rq||wiu||(typeof gMode!=='undefined'&&gMode==='nfl'&&typeof tab!=='undefined'&&tab==='games')||(typeof OB_VIEW!=='undefined'&&OB_VIEW==='nfl'))render()}
+function nflLoad(force){if(NFL.busy)return;if(!force&&NFL.st==='ok'&&Date.now()-NFL.at<60000)return;NFL.busy=1;nflKeep();if(NFL.st!=='ok')NFL.st='load';
+  const base=S25.ESPN+'football/nfl/scoreboard';
+  const take=list=>{if(!list||!list.length)return false;NFL.list=nflMerge([NFL.list,list]);NFL.st='ok';NFL.at=Date.now();nflRemember(NFL.list);nflPaint();return true};
+  espnGet(base,12000,true).then(j=>{const first=nflRead(j);if(!take(first)&&!nflKeep()){NFL.st='err';nflPaint()}
+    let urls=[];try{const year=(j.season&&j.season.year)||'',type=+(j.season&&j.season.type)||2,week=+(j.week&&j.week.number)||1;const add=(st,w)=>urls.push(base+'?seasontype='+st+'&week='+w+(year?'&dates='+year:''));if(type===3){for(let w=week;w<=5;w++)add(3,w)}else if(type<=3){for(let w=week;w<=18;w++)add(2,w);for(let w=1;w<=5;w++)add(3,w)}}catch(e){urls=[]}
+    return urls.reduce((p,u)=>p.then(()=>espnGet(u,12000,false).then(w=>{take(nflRead(w))}).catch(()=>{})),Promise.resolve())}).catch(()=>{if(!nflKeep())NFL.st='err'}).then(()=>{NFL.busy=0;nflPaint()})}
 function nflChip(s){const bg='#'+(s.color||'3a4256'),fg=textOn(bg),ini=esc(initials(s.short||s.name)),logo=s.logo?`<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=nologo>${ini}</span>'">`:`<span class="nologo" aria-hidden="true">${ini}</span>`;
   const url='https://www.espn.com/nfl/team/_/id/'+encodeURIComponent(s.id),rec=s.rec?`<span class="grec">${esc(s.rec)}</span>`:'';
   return `<a class="chip big" href="${url}" target="_blank" rel="noopener" title="${esc(s.name)}" onclick="event.stopPropagation()" style="background:${bg};color:${fg}">${logo}<span class="cn one">${esc(s.short)}</span>${rec}</a>`}
@@ -4084,8 +4103,8 @@ function nflFill(g,k,i){if(!(typeof RQ!=='undefined'&&RQ)||!RQ.S)return;nflAttac
   nflSport(RQ.S.f)}
 function nflPick(id,k,i){const g=(NFL.list||[]).find(x=>String(x.id)===String(id));if(!g||!qbOk(g))return;if(!(typeof RQ!=='undefined'&&RQ)){qbMsg='Request a bet is unavailable right now.';render();return}
   nflFill(g,k,i);qbG=null;qbMsg='';tab='bets27';OB_VIEW='request';render();betsLand()}
-function vNfl(){nflCss();if(!NFL.st){NFL.st='load';nflLoad();return '<div class="card">'+(typeof ballLoader==='function'?ballLoader():'Loading NFL games…')+'</div>'}
-  if(NFL.st==='load')return '<div class="card">'+(typeof ballLoader==='function'?ballLoader():'Loading NFL games…')+'</div>';
+function vNfl(){nflCss();if(!NFL.st){nflKeep();NFL.st=NFL.st||'load';nflLoad();if(!(NFL.list&&NFL.list.length))return '<div class="card">'+(typeof ballLoader==='function'?ballLoader():'Loading NFL games…')+'</div>'}
+  if(NFL.st==='load'&&!(NFL.list&&NFL.list.length))return '<div class="card">'+(typeof ballLoader==='function'?ballLoader():'Loading NFL games…')+'</div>';
   if(NFL.st==='err')return '<div class="card">Couldn’t load NFL games. <button type="button" class="btn sec" onclick="nflLoad(true)">Try again</button></div>';
   const ups=NFL.list.filter(g=>g.status!=='final'),fin=NFL.list.filter(g=>g.status==='final');
   let list=(NFL.mode==='scores'?fin.slice().reverse():ups.slice());
@@ -4096,10 +4115,10 @@ function vNfl(){nflCss();if(!NFL.st){NFL.st='load';nflLoad();return '<div class=
   let cur=null;list.forEach(g=>{const k=gKey(g);if(k!==cur){if(cur!==null)h+='</div>';cur=k;h+=`<div class="gday">${esc(s29eDayPfx(k)+etLabel(k))}</div><div class="ggrid">`}h+=nflCard(g)});
   if(cur!==null)h+='</div>';return h+'</div>'}
 function obToggle(){
-  /*<BETS-TALLY>*/if(!SHOW_OLD_BETS||tab==='bets27'){    const entry=OB_VIEW==='form'||OB_VIEW==='request',all=OB_VIEW==='all'||OB_VIEW==='open';
+  /*<BETS-TALLY>*/if(!SHOW_OLD_BETS||tab==='bets27'){    const entry=OB_VIEW==='form'||OB_VIEW==='request',all=OB_VIEW==='all'||OB_VIEW==='open',tally=OB_VIEW==='tally';
     const sg=(k,on,t,id)=>`<button type="button" class="${on?'on':''}" aria-pressed="${on}" data-ob="${k}"${id?` id="${id}"`:''} onclick="obView('${k}')">${t}</button>`;
     const old=SHOW_OLD_BETS?`<button type="button" data-ob="bets" onclick="obGo('bets')">2025-26 (old)</button>`:'';
-    return `<div class="tabs ob-seg ob-desk" role="group" aria-label="Bets">${sg('form',entry,'Make A Bet','b27Ob_form')}${sg('all',all,'All Bets','b27Ob_all')}${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet','b27Ob_sb')}${old}</div><div class="tabs ob-seg ob-phone" role="group" aria-label="Bets">${sg('request',OB_VIEW==='request','Request')}${sg('form',OB_VIEW==='form','Write it Up')}${sg('all',all,'All Bets')}${sg('stoopid',OB_VIEW==='stoopid','Stoopid Bet')}${old}</div>`}/*</BETS-TALLY>*/
+    return `<div class="tabs ob-seg ob-desk" role="group" aria-label="Bets">${sg('form',entry,'Make A Bet','b27Ob_form')}${sg('all',all,'All Bets','b27Ob_all')}${sg('tally',tally,'💰 Tally','b27Ob_tally')}${old}</div><div class="tabs ob-seg ob-phone" role="group" aria-label="Bets">${sg('request',OB_VIEW==='request','Request')}${sg('form',OB_VIEW==='form','Write it Up')}${sg('all',all,'All Bets')}${sg('tally',tally,'💰 Tally')}${old}</div>`}/*</BETS-TALLY>*/
   const seg=(k,t,bd)=>`<button type="button" class="${tab===k?'on':''}" aria-pressed="${tab===k}" data-ob="${k}"${tab!==k&&bd?' aria-label="'+t+', new bets"':''} onclick="obGo('${k}')">${t}${tab===k?'':bd}</button>`;
   return `<div class="tabs ob-seg" role="group" aria-label="Bets season">${seg('bets27','2026-27',b27Badge())}${seg('bets','2025-26 (old)',nbBadge('bets'))}</div>`;
 }
@@ -4425,7 +4444,16 @@ let S29AT=0;function s29AutoSoon(){clearTimeout(S29AT);S29AT=setTimeout(()=>{con
 function s25PairDay(r){if(!r||!r.t||!r.o||typeof D==='undefined'||!D||!D.games)return r&&r.d||'';
   const eq=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase(),hit=g=>g&&g.home&&g.away&&((eq(g.home.short,r.t)||eq(g.away.short,r.t))&&(eq(g.home.short,r.o)||eq(g.away.short,r.o)));
   if(r.d&&D.games.some(g=>g.day===r.d&&hit(g)))return r.d;const all=D.games.filter(hit);return all.length===1&&all[0].day?all[0].day:(r.d||'')}
-function s25BetRd(b){const r=b&&b.rd;let out=null;if(r&&r.k&&r.k!=='manual'&&r.t&&r.o)out=r;else{try{const p=S25.parse((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(p&&p.k&&p.k!=='manual')out=p}catch(e){}}if(!out)return r||null;const d=s25PairDay(out);return d&&d!==out.d?Object.assign({},out,{d:d}):out}
+function nflReading(text,when){let p=null;try{p=S25.parse(text,when||new Date().toISOString())}catch(e){}
+  if(p&&p.k&&p.k!=='manual'&&p.sp==='nfl')return p;
+  const t=String(text||'').replace(/\s+/g,' ').trim(),m=/^(.*?)\s+ML\s+v\s+(.*)$/i.exec(t);
+  if(!m||S25.sportOf(t)!=='nfl')return null;
+  let d='';try{const dt=S25.dateFrom(t,S25.etDay(when||new Date()));if(dt)d=dt.d}catch(e){}
+  if(!d){try{d=S25.etDay(when||new Date())}catch(e){}}
+  const a=m[1].trim(),b=m[2].replace(/,.*$/,'').trim();
+  return a&&b&&d?{k:'ml',ml:1,t:a,o:b,l:null,sp:'nfl',d}:null}
+function s25BetRd(b){const r=b&&b.rd;let out=null;if(r&&r.k&&r.k!=='manual'&&r.t&&r.o)out=r;else{try{const p=S25.parse((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(p&&p.k&&p.k!=='manual')out=p}catch(e){}}
+  if(!out||out.k==='manual'){const n=nflReading((b&&b.text)||'',b&&(b.created_at||b.postedAt));if(n)out=n}if(!out)return r||null;const d=s25PairDay(out);return d&&d!==out.d?Object.assign({},out,{d:d}):out}
 function s25CardRd(b){/*<S29D-AUTO>*/const rd=s25BetRd(b),an=(b.status==='open'&&b.kind!=='pool'&&s29AutoOK(b.rd))?s29AutoHtml(true):'';/*</S29D-AUTO>*/if(b.kind==='pool'||!(rd||b.src))return an;const show=rd&&rd.k!=='manual';const manual=b.rd&&!show;return an+`<div class="s25rdc" data-s25-card-rd="${show?rd.k:(b.rd?b.rd.k:'')}">${show?'Read as: '+s25RdLine(rd):manual?'Read as: '+s25RdLine(b.rd):''}${b.src?`${show||b.rd?' · ':''}from the final score: ${esc(b.src.sc)}`:''}</div>`}
 function s25Key(r){return r.sp+'|'+r.d}
 /* The published schedule already has the final. Use it when the browser scoreboard request fails, so one rejected request does not hide every suggestion for 10 minutes. */
@@ -4441,8 +4469,8 @@ function s25Game(b){const r=s25BetRd(b);if(!r||r.k==='manual'||b.status!=='open'
   const g=S25.match(c.sb,r);if(!g){const loc=s25FromGames(r);if(loc)return loc;return {wait:'nogame'}}
   if(!g.final){s25Fetch(r);return {wait:'live',g}}return {g,p:S25.proposal(r,g)}}
 function s25Fetch(r){const k=s25Key(r),c=S25P.games[k];const hold=c&&c.st==='err'?15000:S25P.refetchMs;if(c&&(c.st==='loading'||Date.now()-c.at<hold))return;
-  S25P.games[k]={st:'loading',at:Date.now(),sb:c&&c.sb};let ac=null;try{ac=new AbortController();setTimeout(()=>ac.abort(),S25P.timeoutMs)}catch(e){}
-  fetch(S25.scoreboardUrl(r.sp,r.d),ac?{credentials:'omit',cache:'no-store',signal:ac.signal}:{credentials:'omit',cache:'no-store'}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(sb=>{S25P.games[k]={st:'ok',at:Date.now(),sb}},()=>{S25P.games[k]={st:'err',at:Date.now()}})
+  S25P.games[k]={st:'loading',at:Date.now(),sb:c&&c.sb};
+  espnGet(S25.scoreboardUrl(r.sp,r.d),S25P.timeoutMs,true).then(sb=>{S25P.games[k]={st:'ok',at:Date.now(),sb}},()=>{S25P.games[k]={st:'err',at:Date.now(),sb:c&&c.sb}})
     .then(()=>{const ae=document.activeElement;if(tab==='bets27'&&!(ae&&ae.closest&&ae.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}).catch(()=>{})}
 function s25ResWho(b,r){const OP=b27Opps(b);return r==='backer'?b.backer+' won':r==='other'?(OP.length>1?'Managers won':b.other+' won'):'💦'}
 function s25SuggestName(b,r){const OP=b27Opps(b);return r==='backer'?PN(b.backer):r==='other'?(OP.length>1?'Managers':PN(b.other)):'Wash'}
@@ -4512,7 +4540,7 @@ function s25PlacedFx(id){if(!id)return;setTimeout(()=>{const el=document.querySe
 /*<S25C-UPSET>*/
 /* upset tagline: every 4th 2-day slot, when ESPN shows a recent upset (read-only GET, cached ~1 h in sessionStorage); any failure = normal list */
 let S25_UPSET=null;
-function s25UpsetLoad(){let ss=null;try{ss=window.sessionStorage}catch(e){}return S25.loadUpset({fetch:window.fetch&&window.fetch.bind(window),cache:ss}).then(u=>{const was=stoopidTagline(new Date());S25_UPSET=u||null;const t=document.getElementById('tag');if(t&&t.textContent===was)t.textContent=stoopidTagline(new Date());return S25_UPSET}).catch(()=>null)}
+function s25UpsetLoad(){let ss=null;try{ss=window.sessionStorage}catch(e){}const fetch=u=>espnGet(u,12000,false).then(j=>({ok:true,json:()=>Promise.resolve(j)})).catch(()=>({ok:false}));return S25.loadUpset({fetch:fetch,cache:ss}).then(u=>{const was=stoopidTagline(new Date());S25_UPSET=u||null;const t=document.getElementById('tag');if(t&&t.textContent===was)t.textContent=stoopidTagline(new Date());return S25_UPSET}).catch(()=>null)}
 let S25_UPSET_STARTED=false;   // fetched once per load, only when the header actually shows the rotating tagline
 /*</S25C-UPSET>*/
 
@@ -4729,7 +4757,7 @@ if(VIEW_ONLY){(function(){
 <!--<S29E-PASTE>--><script>
 /* s29e "Paste a bet": reads a WhatsApp-style line ("ken v paul 2-1 odds, duke +4 v Virginia") into the New bet form. Nothing is saved here:
    Confirm calls b27Place(), the normal check-then-confirm path. Spec: /workspace/s29e/paste_bet_spec.md */
-function s29ePosted(b){if(!b||!b.postedBy)return '';const t=b.postedAt||b.created_at;let w='';try{w=new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){}
+function s29ePosted(b){if(!b||!b.postedBy)return '';const t=b.postedAt||b.created_at;let w='';try{w=new Date(t).toLocaleString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){}
   return '<div class="mut s29e-pb" style="font-size:11.5px;margin:2px 0 0">Posted by '+esc(PN(b.postedBy))+(w?' · '+esc(w):'')+'</div>'}
 const S29E={
   CONN:/^(v|vs|vs\.|versus|bets|bet|against|and|&|with|,)$/i,
