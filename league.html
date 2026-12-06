@@ -994,7 +994,7 @@ html body .card.oc .chips.school-grid .chip .cr{grid-column:2!important;grid-row
   </div>
 </section><!--</CHAT>-->
 <footer id="foot"></footer>
-<script src="shared/ui.js?v=1.86.26.sh57"></script>
+<script src="shared/ui.js?v=1.86.26.sh59"></script>
 <script src="js/version.js"></script><script src="js/core.js"></script><script src="js/scoring.js"></script><script src="js/league-d.js"></script><script src="js/league-sched.js"></script><script src="js/store.js"></script><script src="assets/teams.js"></script><script src="js/power-apply.js"></script><script src="js/league.js"></script><script src="js/hoops-recaps.js"></script><script src="js/hoops-archive.js"></script><script src="js/hoops-stoopids.js"></script><script>HOOPS.dataName="STOOPIDS_DATA";</script>
 <script>
 (function(){const L=window.LEAGUE&&LEAGUE.site;if(!L)return;if(L.title)document.title=L.title;const h=document.querySelector('.s12-hd h1');if(h&&L.app_html)h.innerHTML=L.app_html;const p=document.getElementById('lpres');if(p&&L.presents)p.textContent=L.presents;const hero=document.querySelector('.hero');if(hero&&L.hero_label)hero.setAttribute('aria-label',L.hero_label);const sh=document.getElementById('s12Share');if(sh&&L.share_label)sh.setAttribute('aria-label',L.share_label);})();
@@ -2528,7 +2528,7 @@ function vRecap(){/*<S27-RECAP> weekly write-ups first (newest first), then the 
   const L=RECAPS.filter(x=>x&&x.title).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const pills=x=>(Array.isArray(x.pills)&&x.pills.length)?'<div class="rcp">'+x.pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')+'</div>':'';
   const list=L.length?'<div class="rcl">'+L.map(x=>`<article class="card rci"><small>${esc(x.kind==='special'?'Special':'Weekly')}${x.date?' · '+esc(fmtDate(String(x.date).slice(0,10))):''}</small><h3>${esc(x.title)}</h3>${pills(x)}<p>${esc(x.body||'')}</p></article>`).join('')+'</div>':'<div class="card note rcnone">No weekly write-ups yet. The first one comes after opening week.</div>';
-  return `${/*STEP7-RECAP*/typeof SHARED_UI!=='undefined'&&SHARED_UI.weeklySection?SHARED_UI.weeklySection(RECAPS,{e:esc,fmtDate}):`<section class="rcw"><h2>📰 Weekly write-ups</h2>${list}</section>`}<section class="d27"><h2 class="d27r">🎓 Draft grades</h2><div class="d27cs">${d27Cards()}</div></section>`+vDraft27()}/*</S27-RECAP>*/
+  return `${/*STEP7-RECAP*/typeof SHARED_UI!=='undefined'&&SHARED_UI.weeklySection?SHARED_UI.weeklySection(RECAPS,{e:esc,fmtDate}):`<section class="rcw"><h2>📰 Monthly write-ups</h2>${list}</section>`}<section class="d27"><h2 class="d27r">🎓 Draft grades</h2><div class="d27cs">${d27Cards()}</div></section>`+vDraft27()}/*</S27-RECAP>*/
 /*</S26N-DRAFT-RECAP>*/
 function vDraft27(){const rows=d27Board();
   const head=DRAFT27.slots.map(([nm],i)=>`<th><b>${i+1}</b><span>${esc(TN(nm))}</span></th>`).join('');

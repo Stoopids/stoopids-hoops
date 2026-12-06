@@ -122,9 +122,9 @@
   },
   {
    "tag": "HOOPS",
-   "why": "shared/ui.js cache-buster: Hoops copy of 1.86.26 with its patches (sh57)",
+   "why": "shared/ui.js cache-buster: Hoops copy of 1.86.26 with its patches (sh59)",
    "old": "<script src=\"shared/ui.js?v=1.86.26\"",
-   "new": "<script src=\"shared/ui.js?v=1.86.26.sh57\""
+   "new": "<script src=\"shared/ui.js?v=1.86.26.sh59\""
   },
   {
    "tag": "PAUL-e",
@@ -360,6 +360,12 @@
    "why": "Recap tab: RECAPS comes from this league's entry in HOOPS_RECAPS (same shape as STOOPIDS, shared weeklySection renders it)",
    "old": "const RECAPS=[];",
    "new": "const RECAPS=((window.HOOPS_RECAPS||{})[String((window.HOOPS&&HOOPS.id)||'').toUpperCase()]||[]);"
+  },
+  {
+   "tag": "HOOPS-monthly",
+   "why": "Recap tab heading: Hoops recaps are monthly",
+   "old": "<h2>📰 Weekly write-ups</h2>",
+   "new": "<h2>📰 Monthly write-ups</h2>"
   }
  ],
  "ui": [
@@ -446,6 +452,18 @@
    "why": "Request: a game that already tipped says 'That game has already started.' (2nd half: 'That half has already started.') and nothing posts. Two ways in: (1) typed words that name a started game; since STOOPIDS 1.84.0 (PR #72) unmatched words post as free text once expiry and settle are picked by hand, and STOOPIDS treats a started game as unmatched (it asks 'Pick when it expires.' and then posts it as free text); Hoops keeps the block even with a hand-picked expiry, unless settle is End Of Season or a date (a season / date bet that only mentions the teams). (2) a game picked from a card or Quick bet before tip and sent after it; STOOPIDS says 'Choose when it expires (up to a year).' there because the tipoff expiry is already past; Hoops checks the start first. (sh31: re-based on STOOPIDS 59c9dc1 / ui.js 1.85.0, whose \"Pick when it expires.\" line no longer checks expPick)",
    "old": "if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';",
    "new": "var lvG=!hasGame&&!f.gid?SHARED_UI.tipGame({games:games(),text:f.text,now:Date.now(),live:true,today:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay(new Date()):'',dateFrom:(typeof S25!=='undefined'&&S25.dateFrom)?S25.dateFrom:null,day:(typeof S25!=='undefined'&&S25.etDay)?S25.etDay:null}):null,stG=hasGame?g:lvG&&!(f.whenPick&&(f.wk==='season'||f.wk==='date'))?lvG:null;if(!err&&stG&&started({cov:f.cov,gid:String(stG.id),start:stG.start},now))err='That '+(f.cov==='2h'?'half':'game')+' has already started.';   /* BUG-7 */\n        if(!err&&!hasGame&&f.mode==='start')err='Pick when it expires.';"
+  },
+  {
+   "tag": "HOOPS-monthly",
+   "why": "Recap tab heading: Hoops recaps are monthly (shared weeklySection)",
+   "old": "<h2>📰 Weekly write-ups</h2>",
+   "new": "<h2>📰 Monthly write-ups</h2>"
+  },
+  {
+   "tag": "HOOPS-monthly",
+   "why": "Recap tab empty state: Hoops recaps are monthly (shared weeklySection)",
+   "old": "No weekly write-ups yet. The first one comes after opening week.",
+   "new": "No monthly write-ups yet. The first one comes after opening week."
   }
  ],
  "sb": [
